@@ -305,9 +305,12 @@ sup.fn{font-family:var(--f-ui);font-size:.64em;color:var(--accent-ink);cursor:po
     </div>
     <div class="cardbox" id="cardBox">
       <div class="row" id="swatches"></div>
+      <label class="hint" style="display:flex;gap:.45rem;align-items:center;cursor:pointer;color:var(--ink)"><input type="checkbox" id="attachTxt"> إرفاقُ عنوانِ المسألةِ ورابطِها مع البطاقة</label>
+      <button class="btn pri" id="shareImg" type="button" style="width:100%;max-width:25rem;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>مشاركة البطاقة (واتساب، الحالة، تيليجرام…)</button>
       <img id="cardImg" alt="بطاقة المشاركة">
+      
       <div class="row"><button class="sw main" id="saveImg" type="button">حفظ البطاقة</button><button class="sw" id="cpImg" type="button">نسخ الصورة</button></div>
-      <p class="hint">إن لم يعمل الحفظ: اضغط مطوَّلًا على الصورة في الهاتف، أو انقرها بالزر الأيمن في الحاسوب واختر «حفظ الصورة».</p>
+      <p class="hint" id="shHint">زرُّ «مشاركة البطاقة» يرسلُ الصورةَ نفسَها إلى واتساب أو حالتِه أو تيليجرام من قائمةِ المشاركةِ في جهازك. وإن لم تظهر القائمة: احفظ البطاقةَ ثمَّ أرسلها صورةً.</p>
     </div>
   </div>
 </div>
@@ -630,9 +633,19 @@ const THEMES=[
 ];
 $('swatches').innerHTML=THEMES.map((t,i)=>`<button class="sw" data-th="${i}" type="button"><i style="background:${t.dot};border:1px solid ${t.gold}"></i>${t.name}</button>`).join('');
 $('swatches').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(b){THEME=+b.dataset.th;store.set('cardTheme',THEME);makeCard()}});
+let CARD_FILE=null;
 const cardBlob=()=>new Promise(r=>$('cv').toBlob(r,'image/png'));
+const cardName=()=>'بطاقة - '+(PAY.title||'').slice(0,40).replace(/[\\/:*?"<>|]/g,'')+'.png';
+$('shareImg').onclick=async()=>{
+  const f=CARD_FILE||new File([await cardBlob()],'card.png',{type:'image/png'});
+  const data={files:[f]};if($('attachTxt').checked){data.title=BOOK;data.text=(PAY.title||'')+'\n'+(PAY.link||SITE)}
+  let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+  if(can){try{await navigator.share(data);return}catch(e){if(e&&e.name==='AbortError')return}}
+  const ok=await saveFile(cardName(),f);
+  toast(ok?'حُفظت البطاقة؛ أرسلها الآن من واتساب أو تيليجرام صورةً':'اضغط مطوَّلًا على البطاقة لحفظها ثمَّ أرسلها');
+};
 $('cpImg').onclick=async()=>{try{const b=await cardBlob();await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('نُسختِ الصورة')}catch(e){toast('لم يُسمح بالنسخ؛ احفظ الصورة بالضغط عليها')}};
-$('saveImg').onclick=async()=>{const b=await cardBlob();const ok=await saveFile('بطاقة - '+(PAY.title||'').slice(0,40).replace(/[\\/:*?"<>|]/g,'')+'.png',b);if(!ok)toast('احفظ الصورة بالضغط المطوَّل عليها')};
+$('saveImg').onclick=async()=>{const b=await cardBlob();const ok=await saveFile(cardName(),b);if(!ok)toast('احفظ الصورة بالضغط المطوَّل عليها')};
 
 function star(ctx,cx,cy,r,col,lw){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;for(let k=0;k<2;k++){ctx.beginPath();for(let j=0;j<4;j++){const a=k*Math.PI/4+j*Math.PI/2;const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);j?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.stroke()}ctx.restore()}
 function wrap(ctx,text,maxW){const words=text.split(/\s+/);const lines=[];let line='';for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);return lines}
@@ -673,6 +686,8 @@ async function makeCard(){
   ctx.fillStyle=T.muted;ctx.font='400 26px Amiri, serif';ctx.fillText(DUA,W/2,ft+182);
   ctx.direction='ltr';ctx.fillStyle=T.gold;ctx.font='500 25px "IBM Plex Sans Arabic", sans-serif';ctx.fillText(SITE_SHORT,W/2,ft+226);ctx.direction='rtl';
   $('cardImg').src=cv.toDataURL('image/png');
+  $('swatches').scrollIntoView({behavior:'smooth',block:'start'});
+  CARD_FILE=null;cv.toBlob(b=>{if(b)CARD_FILE=new File([b],'card.png',{type:'image/png'})},'image/png');
   if(cut)toast('النصُّ أطولُ من البطاقة؛ اقتُصرَ على أوَّلِه، وشارِكه نصًّا كاملًا');
 }
 
