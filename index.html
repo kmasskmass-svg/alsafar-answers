@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16193a">
+<title>الجامع لمسائل الصلاة في السفر</title>
+<meta name="description" content="تطبيقٌ تفاعليٌّ لكتاب الجامع لمسائل الصلاة في السفر: تصفُّحٌ وبحثٌ وخلاصاتٌ ومشاركةٌ وبطاقاتٌ مزخرفة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+/* الفكرة: «طريقُ المسافر» — سماءُ فجرٍ فوق أفقٍ، والمسائلُ محطَّاتٌ على طريقٍ منقَّط؛ صفحةُ القراءةِ ورقٌ أبيضُ بحبرٍ نيليٍّ وزعفرانٍ */
+:root{
+  --paper:#f7f7f4; --surface:#ffffff; --ink:#1b2140; --muted:#5f6684; --line:#e1e2ea;
+  --night:#16193a; --night2:#2a2c5e; --dawn:#e8a33a; --dawn2:#f3cf8c;
+  --accent:#b8741a; --accent-ink:#8a560f; --teal:#1f6f6a; --soft:#f3ecdf; --quote:#f4f5fa; --box:#16193a; --boxline:rgba(243,207,140,.35);
+  --f-body:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+  --f-ui:"IBM Plex Sans Arabic","Segoe UI","Tahoma",sans-serif;
+  --f-disp:"Aref Ruqaa","Amiri",serif;
+  --fs:1.22rem;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0f1124; --surface:#171a33; --ink:#eceaf4; --muted:#a3a6c2; --line:#2a2d4d;
+  --accent:#e6a94a; --accent-ink:#f0c27a; --teal:#5fb8ae; --soft:#2a2516; --quote:#1c1f3b; --box:#262a55; --boxline:rgba(243,207,140,.55); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0f1124; --surface:#171a33; --ink:#eceaf4; --muted:#a3a6c2; --line:#2a2d4d;
+  --accent:#e6a94a; --accent-ink:#f0c27a; --teal:#5fb8ae; --soft:#2a2516; --quote:#1c1f3b; --box:#262a55; --boxline:rgba(243,207,140,.55); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-ui);direction:rtl;margin:0;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--night)}
+button{font-family:var(--f-ui);cursor:pointer}
+a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--dawn);outline-offset:2px}
+
+/* الشريط العلوي: ليليٌّ ثابت */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--night);color:#f4f1ff;
+  padding-block:.55rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.brand{display:flex;align-items:center;gap:.6rem;min-width:0;flex:1 1 230px;cursor:pointer;text-decoration:none;color:inherit}
+.brand svg{flex:none}
+.brand b{font-family:var(--f-disp);font-weight:700;font-size:1.32rem;line-height:1.2;color:#fff}
+.brand small{display:block;font-size:.72rem;color:#b9bce0;margin-top:.1rem}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:.45rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:.05rem .8rem}
+.search:focus-within{background:rgba(255,255,255,.14);border-color:var(--dawn)}
+.search input{border:0;background:transparent;color:#fff;font-family:var(--f-ui);font-size:.92rem;padding:.5rem 0;width:100%;min-width:0}
+.search input::placeholder{color:#a9acd3}
+.search input:focus{outline:none}
+.tools{display:flex;gap:.35rem}
+.hb{border:1px solid rgba(255,255,255,.16);background:transparent;color:#eef;border-radius:999px;height:2.25rem;min-width:2.25rem;padding:0 .7rem;font-size:.86rem;display:inline-flex;align-items:center;justify-content:center;gap:.35rem}
+.hb:hover{border-color:var(--dawn);color:var(--dawn2)}
+.hb.pdf{background:var(--dawn);color:var(--night);border-color:var(--dawn);font-weight:600}
+.hb.pdf:hover{background:var(--dawn2);color:var(--night)}
+#menuBtn{display:none}
+
+.wrap{display:grid;grid-template-columns:300px minmax(0,1fr)}
+/* الفهرس: طريقٌ رأسيٌّ ومحطَّات */
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,58px));align-self:start;height:calc(100vh - var(--hh,58px) - env(safe-area-inset-top,0px));overflow:auto;
+  background:var(--surface);border-left:1px solid var(--line);padding:1.1rem .9rem 4rem}
+.toc .bt{font-family:var(--f-disp);font-size:1.08rem;color:var(--accent-ink);margin:1.2rem .2rem .35rem;display:flex;gap:.45rem;align-items:center}
+.toc .bt:first-child{margin-top:.2rem}
+.toc ol{list-style:none;margin:0;padding:0 .4rem 0 0;position:relative}
+.toc ol::before{content:"";position:absolute;right:.95rem;top:.6rem;bottom:.6rem;border-right:2px dotted color-mix(in srgb,var(--accent) 45%,transparent)}
+.toc a{position:relative;display:flex;gap:.55rem;align-items:flex-start;padding:.34rem .4rem .34rem .3rem;border-radius:8px;text-decoration:none;font-size:.86rem;line-height:1.6;color:var(--ink)}
+.toc a .dot{flex:none;width:1.15rem;height:1.15rem;margin-top:.17rem;border-radius:50%;background:var(--surface);border:2px solid color-mix(in srgb,var(--accent) 55%,transparent);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--muted);position:relative;z-index:1;font-variant-numeric:tabular-nums}
+.toc a:hover{background:var(--soft)}
+.toc a.cur{background:var(--box);color:#fff}
+.toc a.cur .dot{background:var(--dawn);border-color:var(--dawn);color:var(--night)}
+.toc a.seen .dot{background:color-mix(in srgb,var(--accent) 22%,var(--surface))}
+
+main{min-width:0}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.col{max-width:47rem;margin:0 auto}
+
+/* البطل: سماءُ الفجر */
+.hero{position:relative;overflow:hidden;color:#fff;background:linear-gradient(180deg,var(--night) 0%,var(--night2) 48%,#6a4a63 74%,var(--dawn) 100%)}
+.hero .in{position:relative;z-index:1;padding-block:3rem 7.5rem;max-width:62rem;margin:0 auto}
+.hero .eb{font-size:.9rem;color:var(--dawn2);letter-spacing:0;display:flex;align-items:center;gap:.5rem}
+.hero h1{font-family:var(--f-disp);font-weight:700;font-size:clamp(2.4rem,7vw,4.6rem);line-height:1.25;margin:.4rem 0 .5rem;text-wrap:balance;text-shadow:0 2px 24px rgba(0,0,0,.25)}
+.hero .by{font-family:var(--f-body);font-size:1.18rem;line-height:1.8;margin:0;color:#f3efff}
+.hero .by span{display:block;font-size:.98rem;color:#d7d3f0}
+.cta{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.6rem 0 1.4rem}
+.btn{border:0;border-radius:999px;padding:.75rem 1.25rem;font-size:.95rem;font-weight:600;display:inline-flex;gap:.5rem;align-items:center;text-decoration:none}
+.btn.pri{background:var(--dawn);color:var(--night)}
+.btn.pri:hover{background:var(--dawn2)}
+.btn.gh{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.28)}
+.btn.gh:hover{background:rgba(255,255,255,.18)}
+.btn svg{width:18px;height:18px}
+.stats{display:flex;flex-wrap:wrap;gap:1.6rem;font-size:.9rem;color:#e6e2fa}
+.stats b{display:block;font-family:var(--f-disp);font-size:2rem;color:#fff;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums}
+.sky{position:absolute;inset:0;pointer-events:none}
+.horizon{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:110px;display:block}
+
+/* أقسام الرئيسية */
+.sec{padding-block:2.6rem 1rem}
+.sec h2{font-family:var(--f-disp);font-weight:700;font-size:clamp(1.7rem,4vw,2.3rem);color:var(--ink);margin:0 0 .3rem;line-height:1.4}
+.sec .lead{font-family:var(--f-body);font-size:1.2rem;line-height:2.05;margin:.6rem 0;max-width:44rem}
+.kicker{font-size:.82rem;color:var(--accent-ink);font-weight:600}
+.why{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:2rem;align-items:start}
+.who{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.2rem 1.3rem}
+.who h3{margin:0 0 .5rem;font-family:var(--f-disp);font-size:1.3rem;color:var(--teal);font-weight:700}
+.who ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.45rem}
+.who li{background:var(--soft);color:var(--ink);border-radius:999px;padding:.35rem .8rem;font-size:.86rem}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(14.5rem,1fr));gap:.9rem;margin-top:1.2rem;counter-reset:s}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.05rem 1.1rem 1.1rem;display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.step .ic{width:2.6rem;height:2.6rem;border-radius:12px;background:var(--box);color:var(--dawn);display:flex;align-items:center;justify-content:center}
+.step .ic svg{width:22px;height:22px}
+.step b{font-size:1.02rem}
+.step p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.8}
+.route{position:relative;margin-top:1.3rem;padding-right:1.6rem}
+.route::before{content:"";position:absolute;right:.55rem;top:.6rem;bottom:.6rem;border-right:2px dotted var(--accent)}
+.stop{position:relative;display:flex;justify-content:space-between;align-items:center;gap:1rem;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.85rem 1.1rem;margin-bottom:.6rem;width:100%;text-align:right;color:var(--ink);font-family:var(--f-body);font-size:1.15rem}
+.stop::before{content:"";position:absolute;right:-1.38rem;top:50%;width:.85rem;height:.85rem;margin-top:-.43rem;background:var(--dawn);transform:rotate(45deg);border:2px solid var(--paper)}
+.stop:hover{border-color:var(--accent)}
+.stop small{font-family:var(--f-ui);color:var(--muted);font-size:.82rem;white-space:nowrap}
+.foot{border-top:1px solid var(--line);margin-top:2.5rem;padding-block:1.6rem 5rem;color:var(--muted);font-size:.88rem;line-height:1.9;text-align:center}
+.foot b{font-family:var(--f-disp);font-size:1.15rem;color:var(--ink);font-weight:700}
+
+/* صفحة المسألة */
+.mhead{background:linear-gradient(180deg,var(--night),var(--night2));color:#fff;position:relative;overflow:hidden}
+.mhead .in{max-width:47rem;margin:0 auto;padding-block:1.8rem 1.4rem;position:relative;z-index:1}
+.mhead .path{font-size:.84rem;color:#c3c5ea;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.mhead .path a{color:var(--dawn2);text-decoration:none}
+.mrow{display:flex;gap:1rem;align-items:center;margin:.8rem 0 .6rem}
+.badge{flex:none;width:4.4rem;height:4.4rem;position:relative;display:flex;align-items:center;justify-content:center}
+.badge svg{position:absolute;inset:0}
+.badge span{position:relative;font-family:var(--f-disp);font-size:1.55rem;font-weight:700;color:var(--night)}
+.mhead h1{font-family:var(--f-body);font-weight:700;font-size:clamp(1.45rem,3.6vw,2.05rem);line-height:1.6;margin:0;text-wrap:balance}
+.prog{height:4px;background:rgba(255,255,255,.12);border-radius:4px;margin-top:1rem;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--dawn2),var(--dawn));border-radius:4px}
+.progt{font-size:.76rem;color:#b7b9e0;margin-top:.35rem}
+.lnav{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--hh,58px));z-index:10;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.lnav .in{max-width:47rem;margin:0 auto;display:flex;gap:.35rem;overflow-x:auto;padding-block:.55rem;scrollbar-width:none}
+.lnav .in::-webkit-scrollbar{display:none}
+.lchip{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:.32rem .75rem;font-size:.8rem}
+.lchip:hover{border-color:var(--accent);color:var(--accent-ink)}
+.lchip.sumc{background:var(--box);color:var(--dawn2);border-color:var(--box)}
+.acts1{display:flex;flex-wrap:wrap;gap:.45rem;margin:1.1rem 0 .4rem}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:.42rem .9rem;font-size:.84rem;display:inline-flex;gap:.4rem;align-items:center}
+.chip:hover{border-color:var(--accent);color:var(--accent-ink)}
+.chip svg{width:16px;height:16px}
+.chip.gold{background:var(--soft);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+
+.layer{margin:2.4rem 0 .7rem;display:flex;align-items:center;gap:.7rem;scroll-margin-top:7rem}
+.layer b{font-family:var(--f-disp);font-size:1.45rem;color:var(--teal);font-weight:700;white-space:nowrap}
+.layer::after{content:"";height:2px;flex:1;background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 11px)}
+.layer svg{flex:none;color:var(--accent)}
+.auth{font-family:var(--f-body);font-weight:700;font-size:1.13rem;margin:1.35rem 0 .45rem;color:var(--ink);display:flex;gap:.5rem;align-items:baseline}
+.auth::before{content:"";width:.5rem;height:.5rem;background:var(--accent);transform:rotate(45deg);flex:none;position:relative;top:-.12rem}
+.sub{font-family:var(--f-body);font-weight:700;color:var(--teal);margin:.9rem 0 .3rem;font-size:1.04rem}
+.blk{position:relative;font-family:var(--f-body);font-size:var(--fs);line-height:2.05;margin:.55rem 0}
+.blk p{margin:0}
+.q{background:var(--quote);border-radius:12px;padding:.75rem 1.1rem .75rem 2.8rem;border-right:4px solid var(--night)}
+:root[data-theme="dark"] .q{border-right-color:var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .q{border-right-color:var(--accent)}}
+.hadith,.aya{background:var(--soft);border-radius:14px;padding:.9rem 1.1rem .9rem 2.8rem;text-align:center;font-size:calc(var(--fs) * 1.07);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.aya::before{content:"﴿ ";color:var(--accent)}.aya::after{content:" ﴾";color:var(--accent)}
+.note{border:1px dashed var(--line);border-radius:12px;padding:.65rem 1rem .65rem 2.8rem;color:var(--muted);font-size:calc(var(--fs)*.92)}
+.p{padding-left:2.3rem}
+.center{text-align:center;font-weight:700}
+ul.lst{margin:.4rem 0;padding-right:1.2rem}
+ul.lst li{margin:.25rem 0}
+sup.fn{font-family:var(--f-ui);font-size:.64em;color:var(--accent-ink);cursor:pointer;padding:0 .12em;user-select:none;font-weight:600}
+.fns{display:none;margin-top:.45rem;border-top:1px solid var(--line);padding-top:.4rem;font-family:var(--f-ui);font-size:.8rem;line-height:1.85;color:var(--muted);text-align:right}
+.fns.open{display:block}
+.fns div b{color:var(--accent-ink);font-weight:600;margin-left:.3rem}
+.mini{position:absolute;left:.45rem;top:.55rem;width:1.95rem;height:1.95rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:flex;align-items:center;justify-content:center;opacity:.6;transition:opacity .15s,color .15s}
+.mini svg{width:14px;height:14px}
+.blk:hover .mini,.mini:focus-visible{opacity:1;color:var(--accent-ink);border-color:var(--accent)}
+@media (hover:none){.mini{opacity:.9}}
+
+.sum{margin:2.8rem 0 1rem;background:var(--box);border:1px solid var(--boxline);color:#f1efff;border-radius:20px;padding:1.4rem 1.4rem 1.2rem;position:relative;overflow:hidden;scroll-margin-top:7rem}
+.sum::before{content:"";position:absolute;inset:8px;border:1px solid rgba(243,207,140,.35);border-radius:14px;pointer-events:none}
+.sum h2{font-family:var(--f-disp);color:var(--dawn2);font-size:1.6rem;margin:0 0 .6rem;font-weight:700;display:flex;align-items:center;gap:.55rem;position:relative}
+.sum ol{margin:0;padding:0;list-style:none;font-family:var(--f-body);font-size:var(--fs);line-height:2;position:relative;counter-reset:k}
+.sum li{margin:.35rem 0;padding:0 2.2rem 0 2.4rem;position:relative;counter-increment:k}
+.sum li::before{content:"";position:absolute;right:.45rem;top:.85em;width:.55rem;height:.55rem;background:var(--dawn);transform:rotate(45deg)}
+.sum .mini{background:transparent;border-color:rgba(255,255,255,.22);color:#d9d6f5;top:.3rem;left:0}
+.sum li:hover .mini{opacity:1;color:var(--dawn2);border-color:var(--dawn)}
+.sum .acts1{position:relative;margin:1rem 0 0}
+.sum .chip{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
+.sum .chip:hover{border-color:var(--dawn);color:var(--dawn2)}
+.sum .chip.gold{background:var(--dawn);color:var(--night);border-color:var(--dawn)}
+
+.pager{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:.7rem;margin-top:2.6rem}
+.pager button{text-align:right;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:.8rem 1rem;font-size:.86rem;line-height:1.65;min-width:0}
+.pager button small{display:block;color:var(--accent-ink);font-weight:600;margin-bottom:.1rem}
+.pager button:hover{border-color:var(--accent)}
+.plain h1{font-family:var(--f-disp);font-size:2.2rem;margin:.4rem 0 1rem;color:var(--ink)}
+
+/* البحث */
+.res{border-bottom:1px solid var(--line);padding:.9rem 0;cursor:pointer}
+.res b{font-family:var(--f-body);font-size:1.1rem;color:var(--teal)}
+.res p{margin:.25rem 0 0;font-family:var(--f-body);font-size:1rem;line-height:1.9}
+.res mark{background:color-mix(in srgb,var(--dawn) 35%,transparent);color:var(--ink);border-radius:3px;padding:0 .1em}
+.empty{color:var(--muted);padding:2rem 0;text-align:center}
+
+/* نوافذ */
+.ov{position:fixed;inset:0;background:rgba(12,14,34,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);color:var(--ink);width:min(40rem,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;
+  padding:1.1rem max(16px,env(safe-area-inset-right,0px)) calc(1.1rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+@media (min-width:700px){.ov{align-items:center}.sheet{border-radius:20px}}
+.shead{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-bottom:.7rem}
+.shead h4{font-family:var(--f-disp);margin:0;color:var(--ink);font-size:1.35rem;font-weight:700}
+.x{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:50%;width:2.2rem;height:2.2rem}
+.prev{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:.75rem .95rem;font-family:var(--f-body);font-size:1rem;line-height:1.9;white-space:pre-wrap;max-height:12rem;overflow:auto}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;margin:.85rem 0}
+@media (max-width:460px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.act{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:.75rem .3rem;display:flex;flex-direction:column;align-items:center;gap:.4rem;font-size:.84rem;text-decoration:none}
+.act:hover{border-color:var(--accent)}
+.act i{width:2.5rem;height:2.5rem;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+.act i svg{width:20px;height:20px}
+.wa i{background:#1f9d55}.tg i{background:#2a8bd0}.cp i{background:#5f6684}.cd i{background:var(--accent)}
+.cardbox{display:none;flex-direction:column;gap:.65rem;align-items:center;margin-top:.4rem}
+.cardbox.open{display:flex}
+.cardbox img{width:100%;max-width:25rem;border-radius:10px;border:1px solid var(--line)}
+.row{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}
+.sw{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:.32rem .8rem;font-size:.8rem;display:inline-flex;gap:.35rem;align-items:center}
+.sw i{width:.8rem;height:.8rem;border-radius:50%;display:inline-block}
+.sw.on{border-color:var(--accent);background:var(--soft)}
+.sw.main{background:var(--night);color:#fff;border-color:var(--night)}
+.hint{font-size:.8rem;color:var(--muted);text-align:center;line-height:1.75;margin:0}
+
+/* زرُّ التواصل العائم */
+.fab{position:fixed;left:calc(1rem + env(safe-area-inset-left,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:45;width:3.4rem;height:3.4rem;border-radius:50%;border:0;
+  background:var(--night);color:var(--dawn);box-shadow:0 8px 24px rgba(16,18,48,.35);display:flex;align-items:center;justify-content:center}
+.fab::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--dawn);opacity:.55}
+.fab svg{width:24px;height:24px}
+.fab:hover{background:var(--night2)}
+.cpanel{position:fixed;left:calc(1rem + env(safe-area-inset-left,0px));bottom:calc(5.1rem + env(safe-area-inset-bottom,0px));z-index:46;width:min(21rem,calc(100vw - 2rem));
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 40px rgba(16,18,48,.25);overflow:hidden}
+.cpanel .ch{background:var(--night);color:#fff;padding:1rem 1.1rem .9rem}
+.cpanel .ch small{color:var(--dawn2);font-size:.78rem}
+.cpanel .ch b{display:block;font-family:var(--f-disp);font-size:1.35rem;margin-top:.15rem}
+.cpanel .cb{padding:.9rem 1.1rem 1.05rem;display:flex;flex-direction:column;gap:.6rem}
+.mail{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;font-size:.9rem;user-select:all;word-break:break-all}
+.cpanel .row{justify-content:flex-start}
+.toast{position:fixed;bottom:calc(5.2rem + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--night);color:#fff;padding:.6rem 1.1rem;border-radius:999px;font-size:.88rem;z-index:60;max-width:calc(100vw - 2rem);text-align:center}
+
+@media (max-width:960px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  #menuBtn{display:inline-flex}
+  nav.toc{position:fixed;top:0;right:0;bottom:0;width:min(86vw,330px);height:auto;z-index:40;transform:translateX(105%);transition:transform .22s;
+    padding-top:calc(1rem + env(safe-area-inset-top,0px));padding-right:max(.9rem,env(safe-area-inset-right,0px));box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+  nav.toc.open{transform:none}
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35}
+  .why{grid-template-columns:minmax(0,1fr)}
+  .hb .lbl{display:none}
+}
+@media (max-width:560px){.brand small{display:none}.hero .in{padding-block:2.2rem 6rem}}
+@media (prefers-reduced-motion:reduce){nav.toc{transition:none}*{scroll-behavior:auto!important}}
+</style>
+
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>
+</head>
+<body>
+<header class="top">
+  <button class="hb" id="menuBtn" aria-label="فهرس المسائل"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <a class="brand" href="#" id="home">
+    <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#e8a33a" stroke-width="2"><rect x="9" y="9" width="22" height="22" transform="rotate(45 20 20)"/><rect x="9" y="9" width="22" height="22"/></g><path d="M22.5 13a7.5 7.5 0 1 0 4.5 13.5A6 6 0 1 1 22.5 13Z" fill="#f3cf8c"/></svg>
+    <span><b>الجامع لمسائل الصلاة في السفر</b><small>إعداد: كليب بن أحمد بن ضيف الله الزهراني</small></span>
+  </a>
+  <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a9acd3" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="ابحث في المسائل والنصوص…" autocomplete="off" aria-label="بحث"></label>
+  <div class="tools">
+    <button class="hb" id="fsDown" aria-label="تصغير الخط">أ−</button>
+    <button class="hb" id="fsUp" aria-label="تكبير الخط">أ+</button>
+    <button class="hb pdf" id="pdfBtn" type="button"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg><span class="lbl">الكتاب PDF</span></button>
+  </div>
+</header>
+<div class="wrap">
+  <nav class="toc" id="toc" aria-label="فهرس المسائل"></nav>
+  <main id="view"><p class="empty">جارٍ تحميل الكتاب…</p></main>
+</div>
+<div id="scrim" hidden class="scrim"></div>
+
+<!-- المشاركة -->
+<div class="ov" id="ov" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <div class="shead"><h4 id="shT">مشاركة</h4><button class="x" id="shX" aria-label="إغلاق">✕</button></div>
+    <div class="prev" id="shPrev"></div>
+    <div class="acts">
+      <a class="act wa" id="aWa" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3a.5.5 0 0 0 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg></i>واتساب</a>
+      <a class="act tg" id="aTg" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.3 2.9 11.5c-1.3.5-1.3 1.2-.2 1.5l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l3-14.2c.3-1.3-.5-1.8-1.3-1.5ZM8.4 14.2l9.7-6.1c.5-.3.9-.1.5.2l-8.2 7.4-.3 3.5-1.7-5Z"/></svg></i>تيليجرام</a>
+      <button class="act cp" id="aCp" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></i>نسخ النص</button>
+      <button class="act cd" id="aCd" type="button"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m12 7 1.5 3.2 3.5.4-2.6 2.4.7 3.5-3.1-1.8-3.1 1.8.7-3.5-2.6-2.4 3.5-.4Z"/></svg></i>بطاقة مزخرفة</button>
+    </div>
+    <div class="cardbox" id="cardBox">
+      <div class="row" id="swatches"></div>
+      <img id="cardImg" alt="بطاقة المشاركة">
+      <div class="row"><button class="sw main" id="saveImg" type="button">حفظ البطاقة</button><button class="sw" id="cpImg" type="button">نسخ الصورة</button></div>
+      <p class="hint">إن لم يعمل الحفظ: اضغط مطوَّلًا على الصورة في الهاتف، أو انقرها بالزر الأيمن في الحاسوب واختر «حفظ الصورة».</p>
+    </div>
+  </div>
+</div>
+
+<!-- التواصل -->
+<button class="fab" id="fab" aria-label="تواصل مع المعدّ" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></button>
+<div class="cpanel" id="cpanel" hidden role="dialog" aria-label="التواصل مع المعدّ">
+  <div class="ch"><small>للتواصل مع معدِّ الكتاب</small><b>كليب بن أحمد الزهراني</b></div>
+  <div class="cb">
+    <span style="font-size:.85rem;color:var(--muted)">للملاحظات والاقتراحات وتصويب الأخطاء:</span>
+    <div class="mail" id="mailTxt">kmasskmass@gmail.com</div>
+    <div class="row"><button class="sw main" id="mailCp" type="button">نسخ البريد</button><a class="sw" id="mailGo" href="mailto:kmasskmass@gmail.com?subject=%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%83%D8%AA%D8%A7%D8%A8%20%D8%A7%D9%84%D8%AC%D8%A7%D9%85%D8%B9%20%D9%84%D9%85%D8%B3%D8%A7%D8%A6%D9%84%20%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B3%D9%81%D8%B1">فتح البريد</a></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+<canvas id="cv" width="1080" height="1350" hidden></canvas>
+
+<script>
+(function(){
+const PDF_FILE='book.pdf', PDF_NAME='الجامع لمسائل الصلاة في السفر.pdf';
+const BOOK='الجامع لمسائل الصلاة في السفر';
+const AUTHOR='كليب بن أحمد بن ضيف الله الزهراني';
+const DUA='غفر الله له ولوالديه وزوجه وأصلح له في ذريته';
+const SIGN='إعداد: '+AUTHOR;
+const AD='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>String(n).replace(/\d/g,d=>AD[d]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=s=>s.replace(/[ً-ْٰـ]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+const FNRE=/⁣(\d+)⁣/g;
+const plain=s=>s.replace(FNRE,'').replace(/\*\*/g,'');
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const I={
+ share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
+ card:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m12 7 1.5 3.2 3.5.4-2.6 2.4.7 3.5-3.1-1.8-3.1 1.8.7-3.5-2.6-2.4 3.5-.4Z"/></svg>',
+ dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>',
+ star:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="14" height="14" transform="rotate(45 12 12)"/><rect x="5" y="5" width="14" height="14"/></svg>'
+};
+let D=null, FLAT=[], NUM=[], CUR=null, DL=null;
+const seen=new Set((store.get('seen')||'').split(',').filter(Boolean));
+
+/* الحفظ: في claude.ai عبر قدرة التنزيل، وفي غيرها رابطُ تنزيلٍ عادي */
+(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use('downloads')}catch(e){DL=null}})();
+async function saveFile(name,blob){
+  if(DL){try{await DL.save({filename:name,data:blob});return true}catch(e){if(e&&e.code==='declined')return false;}}
+  if(window.claude&&window.claude.use&&!DL)return false;
+  try{const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}
+}
+async function downloadPdf(){
+  toast('جارٍ تجهيز الكتاب…');
+  try{const r=await fetch(PDF_FILE);if(!r.ok)throw 0;const b=await r.blob();const ok=await saveFile(PDF_NAME,b);toast(ok?'بدأ تنزيلُ الكتاب':'تعذَّرَ الحفظُ هنا؛ افتح الصفحةَ في المتصفِّح')}
+  catch(e){toast('تعذَّرَ تحميلُ ملفِّ الكتاب')}
+}
+$('pdfBtn').onclick=downloadPdf;
+
+/* ارتفاع الشريط العلوي */
+const setH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header.top').offsetHeight+'px');setH();addEventListener('resize',setH);
+/* الخط */
+let fs=parseFloat(store.get('fs'))||1.22;
+const applyFs=()=>document.documentElement.style.setProperty('--fs',fs+'rem');applyFs();
+$('fsUp').onclick=()=>{fs=Math.min(1.7,+(fs+.08).toFixed(2));applyFs();store.set('fs',fs)};
+$('fsDown').onclick=()=>{fs=Math.max(.95,+(fs-.08).toFixed(2));applyFs();store.set('fs',fs)};
+
+/* الدرج */
+const toc=$('toc'),scrim=$('scrim');
+const closeToc=()=>{toc.classList.remove('open');scrim.hidden=true};
+$('menuBtn').onclick=()=>{toc.classList.add('open');scrim.hidden=false};
+scrim.onclick=closeToc;
+
+/* التواصل */
+const fab=$('fab'),cp=$('cpanel');
+fab.onclick=()=>{cp.hidden=!cp.hidden;fab.setAttribute('aria-expanded',String(!cp.hidden))};
+$('mailCp').onclick=()=>copyText($('mailTxt').textContent,'نُسخَ البريد',$('mailTxt'));
+document.addEventListener('click',e=>{if(!cp.hidden&&!e.target.closest('#cpanel')&&!e.target.closest('#fab'))cp.hidden=true});
+
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+function copyText(t,msg,node){
+  const fb=()=>{if(node){const r=document.createRange();r.selectNodeContents(node);const s=getSelection();s.removeAllRanges();s.addRange(r)}toast('حدِّد النصَّ وانسخه يدويًّا')};
+  try{navigator.clipboard.writeText(t).then(()=>toast(msg),fb)}catch(e){fb()}
+}
+
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>{$('view').innerHTML='<p class="empty pad">تعذَّرَ تحميلُ الكتاب. أعد تحميلَ الصفحة.</p>'});
+
+function init(){
+  D.babs.forEach((b,bi)=>b.masail.forEach(m=>{
+    m.bab=b.title;m.bi=bi;FLAT.push(m);if(m.ord)NUM.push(m);
+    m.sum=m.blocks.find(x=>x.t==='sum')||null;
+    m.text=strip(m.title+' '+m.blocks.map(x=>x.x||(x.items?x.items.map(i=>i.x||i).join(' '):'')).join(' ').replace(FNRE,''));
+  }));
+  buildToc();
+  window.addEventListener('hashchange',render);
+  render();
+}
+const label=m=>m.ord?'المسألة '+m.ord:'';
+const numOf=m=>NUM.indexOf(m)+1;
+
+function buildToc(){
+  let h='';
+  D.babs.forEach((b,bi)=>{
+    h+=`<div class="bt">${I.star.replace('width="22" height="22"','width="15" height="15"')}${esc(b.title)}</div><ol>`;
+    if(!b.masail.length) h+=`<li><a href="#b${bi}" data-id="b${bi}"><span class="dot">◆</span><span>${esc(b.title)}</span></a></li>`;
+    b.masail.forEach(m=>{h+=`<li><a href="#${m.id}" data-id="${m.id}" class="${seen.has(m.id)?'seen':''}"><span class="dot">${m.ord?ar(numOf(m)):'◆'}</span><span>${esc(m.title)}</span></a></li>`});
+    h+='</ol>';
+  });
+  toc.innerHTML=h;
+  toc.addEventListener('click',e=>{if(e.target.closest('a'))closeToc()});
+}
+
+function render(){
+  if(!D)return;
+  const h=location.hash.slice(1);
+  toc.querySelectorAll('a.cur').forEach(a=>a.classList.remove('cur'));
+  if(/^m\d+$/.test(h)){const m=FLAT.find(x=>x.id===h);if(m){showMas(m);return}}
+  if(/^b\d+$/.test(h)){showBab(+h.slice(1));return}
+  if(h==='summaries'){showSummaries();return}
+  showHome();
+}
+
+const fmt=x=>esc(x).replace(FNRE,(_,n)=>`<sup class="fn" data-n="${n}" tabindex="0">(${ar(n)})</sup>`).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const notesHtml=n=>n&&n.length?`<div class="fns">${n.map((t,i)=>`<div><b>(${ar(i+1)})</b>${esc(t)}</div>`).join('')}</div>`:'';
+
+function blocksHtml(blocks,m){
+  let h='',auth='',li=0;
+  blocks.forEach((b,i)=>{
+    const sh=`<button class="mini" data-share="${i}" aria-label="مشاركة هذا النص">${I.share}</button>`;
+    b._auth=auth;
+    switch(b.t){
+      case 'layer': h+=`<div class="layer" id="L${li++}">${I.star}<b>${esc(b.x)}</b></div>`; auth=''; break;
+      case 'auth': auth=b.x; h+=`<div class="auth">${esc(b.x)}</div>`; break;
+      case 'sub': h+=`<div class="sub">${esc(b.x)}</div>`; break;
+      case 'quote': h+=`<div class="blk q">${m?sh:''}<p>${fmt(b.x)}</p>${notesHtml(b.n)}</div>`; break;
+      case 'hadith': h+=`<div class="blk hadith">${m?sh:''}<p>${fmt(b.x)}</p>${notesHtml(b.n)}</div>`; break;
+      case 'aya': h+=`<div class="blk aya">${m?sh:''}<span>${fmt(b.x)}</span>${notesHtml(b.n)}</div>`; break;
+      case 'note': h+=`<div class="blk note">${m?sh:''}<p>${fmt(b.x)}</p>${notesHtml(b.n)}</div>`; break;
+      case 'center': h+=`<div class="blk center"><p>${fmt(b.x)}</p></div>`; break;
+      case 'list': h+=`<div class="blk p"><ul class="lst">${b.items.map(it=>`<li>${fmt(it.x)}</li>`).join('')}</ul></div>`; break;
+      case 'sum': h+=sumHtml(b,m,i); break;
+      default: h+=`<div class="blk p">${m&&b.x.length>140?sh:''}<p>${fmt(b.x)}</p>${notesHtml(b.n)}</div>`;
+    }
+  });
+  return h;
+}
+function sumHtml(b,m,i){
+  const items=b.items.map((t,k)=>`<li>${m?`<button class="mini" data-sitem="${i}:${k}" aria-label="مشاركة هذه الفقرة">${I.share}</button>`:''}${fmt(t)}</li>`).join('');
+  return `<section class="sum" id="SUM"${m?` data-mid="${m.id}"`:''}><h2>${I.star}${esc(b.h.replace(/:$/,''))}</h2><ol>${items}</ol>${m?`<div class="acts1">
+    <button class="chip gold" data-sumcard="${i}">${I.card} بطاقة الخلاصة</button>
+    <button class="chip" data-sumshare="${i}">${I.share} مشاركة الخلاصة</button></div>`:''}</section>`;
+}
+
+/* الرئيسية */
+const HORIZON=`<svg class="horizon" viewBox="0 0 1200 110" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M0 70 C150 40 260 62 380 54 S620 28 760 46 S1000 70 1200 44 V110 H0Z" fill="var(--paper)" opacity=".35"/>
+ <path d="M0 88 C180 66 330 86 520 74 S860 58 1010 78 S1150 86 1200 80 V110 H0Z" fill="var(--paper)"/>
+ <path d="M60 96 C300 70 520 96 760 80 S1060 70 1160 84" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="2 10" stroke-linecap="round" opacity=".8"/>
+</svg>`;
+function skySvg(){
+  let s='<svg class="sky" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+  const r=(()=>{let x=7;return()=>(x=(x*9301+49297)%233280)/233280})();
+  for(let k=0;k<70;k++){const x=r()*1200,y=r()*330,a=(.25+r()*.6).toFixed(2),z=(r()*1.4+.4).toFixed(1);s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${z}" fill="#fff" opacity="${a}"/>`}
+  s+='<g transform="translate(180 120)"><circle r="44" fill="#f8e2b0"/><circle cx="18" cy="-10" r="40" fill="#1d2049"/></g>';
+  s+='</svg>';return s;
+}
+function showHome(){
+  document.title=BOOK;
+  const ns=NUM.filter(m=>m.sum).length, nb=D.babs.filter(b=>/الباب/.test(b.title)).length;
+  const first=NUM[0];
+  let h=`<section class="hero">${skySvg()}<div class="in pad">
+    <div class="eb">${I.star}كتابٌ جامعٌ في فقهِ صلاةِ المسافرِ</div>
+    <h1>الجامع لمسائل الصلاة في السفر</h1>
+    <p class="by">إعداد: ${esc(AUTHOR)}<span>${esc(DUA)}</span></p>
+    <div class="cta">
+      <button class="btn pri" data-go="${first.id}">ابدأ القراءة من المسألة الأولى</button>
+      <button class="btn gh" data-go="summaries">${I.star} الخلاصات وحدها</button>
+      <button class="btn gh" data-pdf="1">${I.dl} تحميل الكتاب PDF</button>
+    </div>
+    <div class="stats"><span><b>${ar(NUM.length)}</b>مسألة</span><span><b>${ar(nb)}</b>أبواب وتمهيد</span><span><b>${ar(ns)}</b>خلاصة</span><span><b>٦</b>طبقات لكلِّ مسألة</span></div>
+  </div>${HORIZON}</section>
+
+  <section class="sec pad"><div class="col" style="max-width:62rem">
+    <div class="why">
+      <div>
+        <div class="kicker">لماذا هذا التطبيق؟</div>
+        <h2>صلاةُ المسافرِ في جيبِه</h2>
+        <p class="lead">مسائلُ الصَّلاةِ في السَّفرِ من أكثرِ ما يُسألُ عنه: يحتاجُها الحاجُّ والمعتمرُ، والطَّالبُ المبتعثُ، والموظَّفُ المنتدَبُ، وسائقُ الشَّاحنةِ، وطاقمُ الطَّائرةِ. ونصوصُها متفرِّقةٌ في كتبِ التَّفسيرِ والحديثِ والفقهِ والفتاوى، فجمعَها كتابُ «${BOOK}» في ${ar(NUM.length)} مسألةً، يُنقلُ فيها كلامُ كلِّ إمامٍ من كتبِ أصحابِه بلفظِه، معزوًّا إلى الجزءِ والصَّفحةِ.</p>
+        <p class="lead">وهذا التَّطبيقُ يقرِّبُ الكتابَ لمن يقرأُ على الهاتفِ: يجدُ المسألةَ في ثوانٍ، ويقرأُ خلاصتَها قبل تفصيلِها، ويرسلُ النَّصَّ بنسبتِه إلى مصدرِه، فلا يُنقلُ قولٌ بلا عزوٍ.</p>
+      </div>
+      <div class="who"><h3>لمن هذا الكتاب؟</h3><ul>
+        <li>الحاجُّ والمعتمر</li><li>المبتعثُ والمغترب</li><li>المسافرُ بالطَّائرة</li><li>سائقو الشَّاحناتِ والحافلات</li><li>طواقمُ الطَّيرانِ والسُّفن</li><li>طالبُ العلم</li><li>الأئمَّةُ والخطباء</li><li>المفتي والباحث</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="sec pad"><div class="col" style="max-width:62rem">
+    <div class="kicker">كيف تستفيدُ منه؟</div>
+    <h2>ستُّ طرقٍ للانتفاعِ بالكتاب</h2>
+    <div class="steps">
+      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span><b>تصفَّحْ طريقَ المسائل</b><p>الفهرسُ الجانبيُّ يعرضُ الأبوابَ ومسائلَها محطَّاتٍ متتابعة، ويعلِّمُ ما قرأتَه منها.</p></div>
+      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1.5" fill="currentColor"/><circle cx="14" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="17" r="1.5" fill="currentColor"/></svg></span><b>تنقَّلْ بين الطَّبقات</b><p>كلُّ مسألةٍ مرتَّبةٌ: الآياتُ، فالأحاديثُ، فالآثارُ، فالمذاهبُ الأربعةُ، فالمحقِّقون، فالمعاصرون، ثمَّ الخلاصة؛ وأزرارٌ في أعلاها تنقلُك إلى أيِّ طبقة.</p></div>
+      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><b>ابحثْ بلا تشكيل</b><p>اكتبْ كلمةً مثل «الطَّائرة» أو «المبتعث» أو «عرفة» لتظهرَ كلُّ مسألةٍ وردت فيها، بلا حاجةٍ إلى ضبطِ الحركاتِ والهمزات.</p></div>
+      <div class="step"><span class="ic">${I.star}</span><b>اقرأ الخلاصاتِ أوَّلًا</b><p>لكلِّ مسألةٍ خلاصةٌ تجمعُ أقوالَ المذاهبِ والعلماءِ فيها، ولها صفحةٌ مستقلَّةٌ تعرضُ الخلاصاتِ كلَّها متتابعة.</p></div>
+      <div class="step"><span class="ic">${I.share}</span><b>شاركْ بالنِّسبة</b><p>بجوارِ كلِّ نصٍّ وكلِّ فقرةٍ من الخلاصةِ زرُّ مشاركةٍ إلى واتساب أو تيليجرام أو نسخٍ، ومعه اسمُ الكتابِ والمسألةِ والمصدر.</p></div>
+      <div class="step"><span class="ic">${I.card}</span><b>بطاقاتٌ مزخرفة</b><p>حوِّلْ أيَّ نصٍّ أو خلاصةٍ إلى بطاقةٍ مزخرفةٍ بأربعةِ ألوانٍ لنشرِها في المجموعاتِ والحالات.</p></div>
+    </div>
+  </div></section>
+
+  <section class="sec pad"><div class="col" style="max-width:62rem">
+    <div class="kicker">أبوابُ الكتاب</div><h2>محطَّاتُ الطَّريق</h2>
+    <div class="route">`;
+  D.babs.forEach((b,bi)=>{
+    const c=b.masail.filter(m=>m.ord).length;
+    const go=b.masail.length?b.masail[0].id:'b'+bi;
+    h+=`<button class="stop" data-go="${go}"><span>${esc(b.title)}</span><small>${c?ar(c)+' مسألة':''}</small></button>`;
+  });
+  h+=`</div>
+    <div class="foot"><b>${BOOK}</b><br>إعداد: ${esc(AUTHOR)}، ${esc(DUA)}<br>للتواصل: kmasskmass@gmail.com</div>
+  </div></section>`;
+  $('view').innerHTML=h;scrollTo(0,0);
+}
+function plainPage(title,inner){
+  $('view').innerHTML=`<div class="pad"><div class="col plain" style="padding-block:2rem 5rem"><div class="kicker">${BOOK}</div><h1>${esc(title)}</h1>${inner}</div></div>`;scrollTo(0,0);
+}
+function showBab(bi){const b=D.babs[bi];if(!b){showHome();return}document.title=b.title;
+  const a=toc.querySelector(`a[data-id="b${bi}"]`);if(a)a.classList.add('cur');
+  plainPage(b.title,b.intro?blocksHtml(b.intro,null):'')}
+function showSummaries(){
+  document.title='خلاصات المسائل';
+  let h='',last='';
+  NUM.filter(m=>m.sum).forEach(m=>{
+    if(m.bab!==last){h+=`<div class="layer">${I.star}<b>${esc(m.bab)}</b></div>`;last=m.bab}
+    h+=`<div class="res" data-go="${m.id}"><b>${esc(label(m))}: ${esc(m.title)}</b></div>`;
+    h+=sumHtml(m.sum,m,m.blocks.indexOf(m.sum)).replace('class="sum" id="SUM"','class="sum" style="margin-top:.7rem"');
+  });
+  plainPage('خلاصاتُ المسائل',h);
+}
+const LSHORT={'الآياتُ وأقوالُ المفسِّرين':'الآيات','الأحاديثُ وكلامُ الشُّرَّاحِ':'الأحاديث','آثارُ الصَّحابةِ والتَّابعين ومذاهبُ السَّلفِ':'الآثار','مذاهبُ الأئمَّةِ الأربعةِ وأتباعِهم':'المذاهب الأربعة','أقوالُ المحقِّقين من أهلِ العلمِ':'المحقِّقون','فتاوى العلماءِ المعاصرين':'المعاصرون'};
+function badge(n){return `<span class="badge"><svg viewBox="0 0 60 60" aria-hidden="true"><g fill="#e8a33a"><rect x="12" y="12" width="36" height="36" rx="3"/><rect x="12" y="12" width="36" height="36" rx="3" transform="rotate(45 30 30)"/></g><circle cx="30" cy="30" r="17" fill="#f3cf8c"/></svg><span>${n}</span></span>`}
+function showMas(m){
+  CUR=m;document.title=m.title;
+  const a=toc.querySelector(`a[data-id="${m.id}"]`);if(a){a.classList.add('cur','seen');a.scrollIntoView({block:'nearest'})}
+  seen.add(m.id);store.set('seen',[...seen].join(','));
+  const idx=FLAT.indexOf(m),prev=FLAT[idx-1],next=FLAT[idx+1];
+  const n=m.ord?numOf(m):0;
+  const layers=m.blocks.filter(b=>b.t==='layer');
+  let h=`<section class="mhead">${skySvg()}<div class="in pad">
+    <div class="path"><a href="#">الرئيسية</a>‹<span>${esc(m.bab)}</span></div>
+    <div class="mrow">${n?badge(ar(n)):badge('◆')}<div><div style="color:var(--dawn2);font-size:.88rem">${esc(label(m))}</div><h1>${esc(m.title)}</h1></div></div>
+    ${n?`<div class="prog"><i style="width:${(n/NUM.length*100).toFixed(1)}%"></i></div><div class="progt">المحطَّة ${ar(n)} من ${ar(NUM.length)}</div>`:''}
+  </div></section>`;
+  if(layers.length||m.sum){
+    h+=`<div class="lnav pad"><div class="in">${layers.map((l,k)=>`<button class="lchip" data-jump="L${k}">${esc(LSHORT[l.x]||l.x)}</button>`).join('')}${m.sum?'<button class="lchip sumc" data-jump="SUM">✦ الخلاصة</button>':''}</div></div>`;
+  }
+  h+=`<div class="pad"><div class="col" style="padding-block:.6rem 5rem">
+    <div class="acts1"><button class="chip" data-masshare="1">${I.share} مشاركة المسألة</button>${m.sum?`<button class="chip gold" data-sumcard="${m.blocks.indexOf(m.sum)}">${I.card} بطاقة الخلاصة</button>`:''}</div>
+    ${blocksHtml(m.blocks,m)}
+    <div class="pager">${prev?`<button data-go="${prev.id}"><small>→ السابقة</small>${esc(prev.title)}</button>`:''}${next?`<button data-go="${next.id}"><small>التالية ←</small>${esc(next.title)}</button>`:''}</div>
+  </div></div>`;
+  $('view').innerHTML=h;scrollTo(0,0);
+}
+
+/* نقرات */
+$('view').addEventListener('click',e=>{
+  let el;
+  if(el=e.target.closest('sup.fn')){const f=el.closest('.blk')&&el.closest('.blk').querySelector('.fns');if(f)f.classList.toggle('open');return}
+  if(el=e.target.closest('[data-pdf]')){downloadPdf();return}
+  if(el=e.target.closest('[data-jump]')){const t=document.getElementById(el.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
+  const ctx=()=>{const s=e.target.closest('[data-mid]');return s?FLAT.find(x=>x.id===s.dataset.mid):CUR};
+  if(el=e.target.closest('[data-share]')){openShare(itemPayload(CUR,CUR.blocks[+el.dataset.share]));return}
+  if(el=e.target.closest('[data-sitem]')){const m=ctx();const[i,k]=el.dataset.sitem.split(':').map(Number);openShare(sumItemPayload(m,m.blocks[i],k));return}
+  if(el=e.target.closest('[data-sumshare]')){openShare(sumPayload(ctx()));return}
+  if(el=e.target.closest('[data-sumcard]')){openShare(sumPayload(ctx()),true);return}
+  if(el=e.target.closest('[data-masshare]')){openShare(masPayload(CUR));return}
+  if(el=e.target.closest('[data-go]')){location.hash=el.dataset.go;return}
+});
+$('view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('sup.fn'))e.target.click()});
+
+/* محتوى المشاركة */
+const head=m=>(m.ord?label(m)+': ':'')+m.title;
+function itemPayload(m,b){
+  const body=plain(b.x).trim(),who=b._auth||'',ref=(b.n||[]).join('؛ ');
+  const kind=b.t==='hadith'?'حديثٌ شريف':b.t==='aya'?'آيةٌ كريمة':'نصٌّ منقول';
+  return {kind,title:head(m),who,body:b.t==='aya'?'﴿'+body+'﴾':body,ref,
+    text:`${BOOK}\n${head(m)}\n\n${who?who+':\n':''}${b.t==='aya'?'﴿'+body+'﴾':body}${ref?'\n\n[المصدر: '+ref+']':''}\n\n${SIGN}`};
+}
+function sumItemPayload(m,s,k){const body=plain(s.items[k]);
+  return {kind:'من خلاصة المسألة',title:head(m),who:'',body,ref:'',text:`${BOOK}\n${head(m)}\n\nمن خلاصة المسألة:\n${body}\n\n${SIGN}`}}
+function sumPayload(m){const items=m.sum.items.map(plain);
+  return {kind:'خلاصة المسألة',title:head(m),who:'',body:items,ref:'',text:`${BOOK}\n${head(m)}\n\nخلاصة المسألة:\n${items.map(x=>'◆ '+x).join('\n')}\n\n${SIGN}`}}
+function masPayload(m){
+  if(!m.sum)return {kind:'مسألة',title:head(m),who:'',body:m.title,ref:'',text:`${BOOK}\n${head(m)}\n\n${SIGN}`};
+  const p=sumPayload(m);p.kind='مسألة';p.text=`${BOOK}\n${head(m)}\n\nخلاصتها:\n${p.body.map(x=>'◆ '+x).join('\n')}\n\n${SIGN}`;return p;
+}
+
+/* نافذة المشاركة */
+let PAY=null,THEME=+(store.get('cardTheme')||0)||0;
+const ov=$('ov');
+function openShare(p,card){
+  PAY=p;$('shPrev').textContent=p.text;$('shT').textContent='مشاركة: '+p.kind;
+  $('aWa').href='https://wa.me/?text='+encodeURIComponent(p.text);
+  $('aTg').href='https://t.me/share/url?url='+encodeURIComponent(BOOK)+'&text='+encodeURIComponent(p.text.replace(BOOK+'\n',''));
+  $('cardBox').classList.remove('open');ov.hidden=false;$('shX').focus();
+  if(card)makeCard();
+}
+const closeShare=()=>{ov.hidden=true};
+$('shX').onclick=closeShare;
+ov.addEventListener('click',e=>{if(e.target===ov)closeShare()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeShare();closeToc();cp.hidden=true}});
+$('aCp').onclick=()=>copyText(PAY.text,'نُسخَ النصُّ',$('shPrev'));
+$('aCd').onclick=()=>makeCard();
+
+/* البطاقة */
+const THEMES=[
+  {name:'ليلُ الفجر',bg:'#16193a',bg2:'#3a2f57',ink:'#f5f2ff',muted:'#bcbfe3',gold:'#e8a33a',panel:'rgba(255,255,255,.05)',dot:'#16193a'},
+  {name:'زمرّدي',bg:'#0e3f3a',bg2:'#0a2c29',ink:'#f4f1e6',muted:'#b9cbc5',gold:'#d6b25e',panel:'rgba(255,255,255,.05)',dot:'#0e3f3a'},
+  {name:'رمليّ',bg:'#f6f0e2',bg2:'#ead9b8',ink:'#1b2140',muted:'#5f6684',gold:'#a8691a',panel:'rgba(27,33,64,.05)',dot:'#ead9b8'},
+  {name:'عنّابي',bg:'#4a1c24',bg2:'#2e1016',ink:'#f7efe6',muted:'#d6bfb5',gold:'#e0be6e',panel:'rgba(255,255,255,.05)',dot:'#4a1c24'}
+];
+$('swatches').innerHTML=THEMES.map((t,i)=>`<button class="sw" data-th="${i}" type="button"><i style="background:${t.dot};border:1px solid ${t.gold}"></i>${t.name}</button>`).join('');
+$('swatches').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(b){THEME=+b.dataset.th;store.set('cardTheme',THEME);makeCard()}});
+const cardBlob=()=>new Promise(r=>$('cv').toBlob(r,'image/png'));
+$('cpImg').onclick=async()=>{try{const b=await cardBlob();await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('نُسختِ الصورة')}catch(e){toast('لم يُسمح بالنسخ؛ احفظ الصورة بالضغط عليها')}};
+$('saveImg').onclick=async()=>{const b=await cardBlob();const ok=await saveFile('بطاقة - '+(PAY.title||'').slice(0,40).replace(/[\\/:*?"<>|]/g,'')+'.png',b);if(!ok)toast('احفظ الصورة بالضغط المطوَّل عليها')};
+
+function star(ctx,cx,cy,r,col,lw){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;for(let k=0;k<2;k++){ctx.beginPath();for(let j=0;j<4;j++){const a=k*Math.PI/4+j*Math.PI/2;const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);j?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.stroke()}ctx.restore()}
+function wrap(ctx,text,maxW){const words=text.split(/\s+/);const lines=[];let line='';for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);return lines}
+async function makeCard(){
+  $('cardBox').classList.add('open');
+  [...document.querySelectorAll('[data-th]')].forEach(b=>b.classList.toggle('on',+b.dataset.th===THEME));
+  try{await Promise.all(['700 40px Amiri','400 40px Amiri','700 60px "Aref Ruqaa"','500 30px "IBM Plex Sans Arabic"'].map(f=>document.fonts.load(f,'ابج')))}catch(e){}
+  const T=THEMES[THEME],cv=$('cv'),W=1080,TW=W-240;
+  let ctx=cv.getContext('2d');ctx.direction='rtl';
+  const FT='700 46px Amiri, serif',FR='400 26px "IBM Plex Sans Arabic", sans-serif';
+  ctx.font=FT;let tl=wrap(ctx,PAY.title,W-260);if(tl.length>4){tl=tl.slice(0,4);tl[3]+=' …'}
+  const bodyTop=330+tl.length*66+62;
+  const paras=Array.isArray(PAY.body)?PAY.body:[(PAY.who?PAY.who+': ':'')+PAY.body];
+  const layout=s=>{ctx.font=`400 ${s}px Amiri, serif`;const lh=s*1.72,gap=s*.7;const out=[];let h=0;paras.forEach((p,pi)=>{wrap(ctx,(paras.length>1?'◆ ':'')+p,TW).forEach(l=>{out.push({l,y:h});h+=lh});if(pi<paras.length-1)h+=gap});return {out,h,lh,s}};
+  ctx.font=FR;let rl=PAY.ref?wrap(ctx,'المصدر: '+PAY.ref,TW):[];if(rl.length>3){rl=rl.slice(0,3);rl[2]+=' …'}
+  const refH=rl.length?rl.length*36+24:0,FOOT=260,MAXH=2600;
+  let L;for(let s=42;s>=28;s-=2){L=layout(s);if(bodyTop+L.h+40+refH+FOOT<=MAXH)break}
+  let cut=false;const room=MAXH-bodyTop-40-refH-FOOT;
+  if(L.h>room){L.out=L.out.filter(o=>o.y+L.lh<=room);L.out[L.out.length-1].l+=' …';L.h=L.out[L.out.length-1].y+L.lh;cut=true}
+  const H=Math.max(1350,Math.ceil(bodyTop+L.h+40+refH+FOOT));
+  cv.height=H;ctx=cv.getContext('2d');ctx.direction='rtl';
+  const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,T.bg);g.addColorStop(1,T.bg2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.globalAlpha=.07;for(let y=-40,r=0;y<H+60;y+=120,r++)for(let x=(r%2?60:0);x<W+60;x+=120)star(ctx,x,y,30,T.gold,2);ctx.globalAlpha=1;
+  ctx.strokeStyle=T.gold;ctx.lineWidth=4;ctx.strokeRect(40,40,W-80,H-80);ctx.lineWidth=1.5;ctx.strokeRect(58,58,W-116,H-116);
+  [[58,58],[W-58,58],[58,H-58],[W-58,H-58]].forEach(([x,y])=>{ctx.fillStyle=T.bg;ctx.beginPath();ctx.arc(x,y,26,0,7);ctx.fill();star(ctx,x,y,22,T.gold,2.5);star(ctx,x,y,11,T.gold,1.5)});
+  const orn=y=>{ctx.strokeStyle=T.gold;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(W/2-300,y);ctx.lineTo(W/2-40,y);ctx.moveTo(W/2+40,y);ctx.lineTo(W/2+300,y);ctx.stroke();star(ctx,W/2,y,16,T.gold,2.5)};
+  ctx.textAlign='center';ctx.fillStyle=T.gold;ctx.font='700 64px "Aref Ruqaa", Amiri, serif';ctx.fillText(BOOK,W/2,160);
+  orn(205);
+  ctx.fillStyle=T.muted;ctx.font='500 30px "IBM Plex Sans Arabic", sans-serif';ctx.fillText(PAY.kind,W/2,265);
+  ctx.fillStyle=T.ink;ctx.font=FT;let y=335;tl.forEach(l=>{ctx.fillText(l,W/2,y);y+=66});
+  orn(y+4);
+  ctx.fillStyle=T.panel;ctx.fillRect(100,bodyTop-22,W-200,L.h+34);
+  ctx.textAlign='right';ctx.fillStyle=T.ink;ctx.font=`400 ${L.s}px Amiri, serif`;
+  L.out.forEach(o=>ctx.fillText(o.l,W-120,bodyTop+o.y+L.s*.95));
+  let ry=bodyTop+L.h+70;ctx.textAlign='center';ctx.fillStyle=T.muted;ctx.font=FR;rl.forEach(l=>{ctx.fillText(l,W/2,ry);ry+=36});
+  const ft=H-FOOT;orn(ft+70);
+  ctx.fillStyle=T.gold;ctx.font='700 38px Amiri, serif';ctx.fillText(SIGN,W/2,ft+138);
+  ctx.fillStyle=T.muted;ctx.font='400 26px Amiri, serif';ctx.fillText(DUA,W/2,ft+182);
+  $('cardImg').src=cv.toDataURL('image/png');
+  if(cut)toast('النصُّ أطولُ من البطاقة؛ اقتُصرَ على أوَّلِه، وشارِكه نصًّا كاملًا');
+}
+
+/* البحث */
+let st;
+$('q').addEventListener('input',e=>{clearTimeout(st);st=setTimeout(()=>search(e.target.value.trim()),180)});
+function search(q){
+  if(!q){render();return}
+  const s=strip(q).split(/\s+/).filter(Boolean);
+  const res=FLAT.filter(m=>s.every(w=>m.text.includes(w)));
+  let h='';
+  if(!res.length)h='<p class="empty">لا نتائج. جرِّب كلمةً أقصر.</p>';
+  res.slice(0,80).forEach(m=>{
+    let snip='';
+    for(const b of m.blocks){const t=b.x?plain(b.x):(b.items?b.items.map(i=>plain(i.x||i)).join(' '):'');const ts=strip(t);const k=ts.indexOf(s[0]);
+      if(k>=0){const a=Math.max(0,k-70);snip=(a?'… ':'')+esc(ts.slice(a,k+110))+' …';s.forEach(w=>{snip=snip.split(esc(w)).join('<mark>'+esc(w)+'</mark>')});break}}
+    if(!snip&&m.sum)snip=esc(plain(m.sum.items[0]).slice(0,180))+' …';
+    h+=`<div class="res" data-go="${m.id}"><b>${esc(m.ord?label(m)+': ':'')}${esc(m.title)}</b><p>${snip}</p></div>`;
+  });
+  plainPage(`«${q}»: ${ar(res.length)} مسألة`,h);
+}
+$('view').addEventListener('click',e=>{if(e.target.closest('.res[data-go]'))$('q').value=''},true);
+})();
+</script>
+
+</body>
+</html>
