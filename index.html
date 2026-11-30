@@ -253,6 +253,23 @@ sup.fn{font-family:var(--f-ui);font-size:.64em;color:var(--accent-ink);cursor:po
 .kitem .acts1{margin:.2rem 0 0}
 .kitem .chip{padding:.3rem .7rem;font-size:.8rem}
 .k-ijma{--kc:#1f7a5a}.k-jumhur{--kc:#3b4a9e}.k-hanafi{--kc:#b8741a}.k-maliki{--kc:#0f6f86}.k-shafii{--kc:#7a4fa0}.k-hanbali{--kc:#a0473a}.k-shadh{--kc:#6b6f80}
+.intro{position:fixed;inset:0;z-index:70;background:rgba(12,14,34,.75);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.introbox{background:var(--surface);color:var(--ink);width:min(46rem,100%);max-height:100%;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;border:1px solid var(--boxline)}
+.introhd{background:linear-gradient(180deg,var(--night),var(--night2));color:#fff;padding:1.1rem 1.3rem .9rem}
+.introhd small{color:var(--dawn2);font-size:.82rem}
+.introhd b{display:block;font-family:var(--f-disp);font-size:2rem;line-height:1.3}
+.introbody{overflow:auto;padding:1rem 1.3rem 1.4rem;flex:1;min-height:0}
+.introbody h2{font-family:var(--f-disp);font-size:1.5rem;margin:.2rem 0 .4rem;line-height:1.4}
+.introbody .lead{font-family:var(--f-body);font-size:1.12rem;line-height:2;margin:.4rem 0}
+.introft{border-top:1px solid var(--line);padding:.8rem 1.3rem calc(.8rem + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:.45rem;align-items:stretch;background:var(--surface)}
+.introft .btn{justify-content:center}
+.introft .btn[disabled]{opacity:.45;cursor:not-allowed}
+.introft small{color:var(--muted);font-size:.8rem;text-align:center}
+.prog2{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.prog2 i{display:block;height:100%;width:0;background:var(--dawn)}
+.totop{position:fixed;right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:44;width:3rem;height:3rem;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:0 6px 18px rgba(16,18,48,.2);display:flex;align-items:center;justify-content:center}
+.totop svg{width:20px;height:20px}
+.totop:hover{border-color:var(--accent);color:var(--accent-ink)}
 .editor{width:100%;max-width:25rem;display:flex;flex-direction:column;gap:.45rem;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:.8rem}
 .editor label{font-size:.8rem;color:var(--muted)}
 .editor input,.editor textarea{width:100%;font-family:var(--f-body);font-size:1.02rem;line-height:1.8;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.45rem .65rem;direction:rtl}
@@ -369,6 +386,14 @@ sup.fn{font-family:var(--f-ui);font-size:.64em;color:var(--accent-ink);cursor:po
     <div class="row"><button class="sw main" id="mailCp" type="button">نسخ البريد</button><a class="sw" id="mailGo" href="mailto:kmasskmass@gmail.com?subject=%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D9%83%D8%AA%D8%A7%D8%A8%20%D8%A7%D9%84%D8%AC%D8%A7%D9%85%D8%B9%20%D9%84%D9%85%D8%B3%D8%A7%D8%A6%D9%84%20%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%B3%D9%81%D8%B1">فتح البريد</a></div>
   </div>
 </div>
+<button class="totop" id="toTop" hidden aria-label="العودة إلى الأعلى"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
+<div class="intro" id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT">
+  <div class="introbox">
+    <div class="introhd"><small>الجامع لمسائل الصلاة في السفر</small><b id="introT">مقصد التطبيق</b></div>
+    <div class="introbody" id="introBody" tabindex="0"></div>
+    <div class="introft"><div class="prog2"><i id="introProg"></i></div><button class="btn pri" id="introOk" type="button" disabled>قرأتُ مقصدَ التَّطبيقِ وفهمتُه</button><small id="introHint">اقرأ النَّصَّ إلى آخرِه ليتفعَّلَ الزِّرّ</small></div>
+  </div>
+</div>
 <div class="toast" id="toast" hidden></div>
 <canvas id="cv" width="1080" height="1350" hidden></canvas>
 
@@ -450,6 +475,7 @@ function init(){
   buildToc();
   window.addEventListener('hashchange',render);
   render();
+  showIntro();
 }
 const label=m=>m.ord?'المسألة '+m.ord:'';
 const numOf=m=>NUM.indexOf(m)+1;
@@ -521,6 +547,17 @@ function skySvg(){
   s+='<g transform="translate(180 120)"><circle r="44" fill="#f8e2b0"/><circle cx="18" cy="-10" r="40" fill="#1d2049"/></g>';
   s+='</svg>';return s;
 }
+const PURPOSE=`    <h2>معرفةُ الخلافِ لا التَّخيُّرُ بالتَّشهِّي</h2>
+    <p class="lead">ليس الغرضُ من هذا الكتابِ وتطبيقِه أن يتخيَّرَ القارئُ من الأقوالِ ما يوافقُ هواه، ولا أن يتتبَّعَ الرُّخصَ؛ وإنَّما الغرضُ الوقوفُ على أقوالِ أهلِ العلمِ في المسائل، ومعرفةُ مواضعِ الإجماعِ ومواضعِ الخلاف، وأدلَّةِ كلِّ فريق، وأنَّ الخلافَ في كثيرٍ منها معتبرٌ قائمٌ بين الأئمَّة. وأمَّا الفتوى في النَّازلةِ فلها أهلُها: يسألُ المسلمُ من يثقُ بعلمِه ودينِه، ويعملُ بقولِه، ولا يتنقَّلُ بين الفتاوى طلبًا للأيسر. والخلاصاتُ في آخرِ المسائلِ حكايةٌ للأقوالِ لا فتوى.</p>
+    <div class="ayabox">﴿فَاسْأَلُوا أَهْلَ الذِّكْرِ إِنْ كُنْتُمْ لَا تَعْلَمُونَ﴾<small>[النحل: ٤٣]</small></div>
+    <div class="adab">
+      <div class="qt"><b class="w">في أنَّ معرفةَ الخلافِ من العلم</b><p>قال الشَّاطبيُّ: «وَلِذَلِكَ جَعَلَ النَّاسُ الْعِلْمَ مَعْرِفَةَ الِاخْتِلَافِ. فَعَنْ قَتَادَةَ: "مَنْ لَمْ يَعْرِفْ الِاخْتِلَافَ لَمْ يشمَّ أنفُه الْفِقْهَ". وَعَنْ هِشَامِ بْنِ عُبَيْدِ اللَّهِ الرَّازِيِّ: "مَنْ لَمْ يَعْرِفِ اخْتِلَافَ الْقِرَاءَةِ فَلَيْسَ بِقَارِئٍ، وَمَنْ لَمْ يَعْرِفِ اخْتِلَافَ الْفُقَهَاءِ فَلَيْسَ بِفَقِيهٍ"».</p><small>«الموافقات» للشاطبي (٥/ ١٢٢)، وعزا الأثرين إلى «جامع بيان العلم» لابن عبد البر.</small></div>
+      <div class="qt"><b class="w">في أنَّ المفتيَ يعرفُ الخلاف</b><p>وفيه: «وَعَنْ عَطَاءٍ: "لَا يَنْبَغِي لِأَحَدٍ أَنْ يُفْتِيَ النَّاسَ حَتَّى يَكُونَ عَالِمًا بِاخْتِلَافِ النَّاسِ؛ فَإِنَّهُ إِنْ لَمْ يَكُنْ كَذَلِكَ رَدَّ مِنَ الْعِلْمِ مَا هُوَ أَوْثَقُ من الذي في يديه"».</p><small>«الموافقات» للشاطبي (٥/ ١٢٢).</small></div>
+      <div class="qt"><b class="w">في ذمِّ تتبُّعِ الرُّخص</b><p>قال ابنُ القيِّم: «وقال سليمان التيمي: إن أخذت برخصة كل عالم اجتمع فيك الشرُّ كله، قال ابن عبد البر: هذا إجماع لا أعلم فيه خلافًا».</p><small>«إعلام الموقعين» لابن القيم (٥/ ٢٣٧).</small></div>
+      <div class="qt"><b class="w">في العامِّيِّ يقرأُ الخلاف</b><p>قال الشَّيخُ ابنُ عثيمين: «الواقع أن كثيراً من المسائل في الفقه في الدين لا تخلو من خلاف، وإذا كان العامي الذي لا يعرف يطالع كتب العلماء ويعمل بالأسهل عنده، فهذا حرام، ولهذا قال العلماء: (من تتبع الرخص فقد فسق) أي صار فاسقاً».</p><small>«مجموع فتاوى ورسائل العثيمين» (٢٣/ ١٩٨).</small></div>
+      <div class="qt"><b class="w">في مصدرِ الفتوى</b><p>وقال: «لا يجوز للإنسان إذا استفتى عالماً واثقًا بقوله أن يستفتي غيره؛ لأن هذا يؤدي إلى التلاعب بدين الله وتتبع الرخص ... وإذا اختلفت العلماء عليه في الفتيا ... فإنه يتبع من يراه إلى الحق أقرب في علمه ودينه».</p><small>«مجموع فتاوى ورسائل العثيمين» (٢٦/ ٣٨٩).</small></div>
+    </div>
+`;
 function showHome(){
   document.title=BOOK;
   const ns=NUM.filter(m=>m.sum).length, nb=D.babs.filter(b=>/الباب/.test(b.title)).length;
@@ -537,6 +574,10 @@ function showHome(){
     </div>
     <div class="stats"><span><b>${ar(NUM.length)}</b>مسألة</span><span><b>${ar(nb)}</b>أبواب وتمهيد</span><span><b>${ar(ns)}</b>خلاصة</span><span><b>٦</b>طبقات لكلِّ مسألة</span></div>
   </div>${HORIZON}</section>
+
+  <section class="sec pad" id="purpose"><div class="col" style="max-width:62rem">
+    <div class="kicker">مقصد التطبيق</div>
+${PURPOSE}  </div></section>
 
   <section class="sec pad"><div class="col" style="max-width:62rem">
     <div class="why">
@@ -570,19 +611,6 @@ function showHome(){
     </div>
   </div></section>
 
-  <section class="sec pad"><div class="col" style="max-width:62rem">
-    <div class="kicker">تنبيهٌ في مقصدِ الكتاب</div>
-    <h2>معرفةُ الخلافِ لا التَّخيُّرُ بالتَّشهِّي</h2>
-    <p class="lead">ليس الغرضُ من هذا الكتابِ وتطبيقِه أن يتخيَّرَ القارئُ من الأقوالِ ما يوافقُ هواه، ولا أن يتتبَّعَ الرُّخصَ؛ وإنَّما الغرضُ الوقوفُ على أقوالِ أهلِ العلمِ في المسائل، ومعرفةُ مواضعِ الإجماعِ ومواضعِ الخلاف، وأدلَّةِ كلِّ فريق، وأنَّ الخلافَ في كثيرٍ منها معتبرٌ قائمٌ بين الأئمَّة. وأمَّا الفتوى في النَّازلةِ فلها أهلُها: يسألُ المسلمُ من يثقُ بعلمِه ودينِه، ويعملُ بقولِه، ولا يتنقَّلُ بين الفتاوى طلبًا للأيسر. والخلاصاتُ في آخرِ المسائلِ حكايةٌ للأقوالِ لا فتوى.</p>
-    <div class="ayabox">﴿فَاسْأَلُوا أَهْلَ الذِّكْرِ إِنْ كُنْتُمْ لَا تَعْلَمُونَ﴾<small>[النحل: ٤٣]</small></div>
-    <div class="adab">
-      <div class="qt"><b class="w">في أنَّ معرفةَ الخلافِ من العلم</b><p>قال الشَّاطبيُّ: «وَلِذَلِكَ جَعَلَ النَّاسُ الْعِلْمَ مَعْرِفَةَ الِاخْتِلَافِ. فَعَنْ قَتَادَةَ: "مَنْ لَمْ يَعْرِفْ الِاخْتِلَافَ لَمْ يشمَّ أنفُه الْفِقْهَ". وَعَنْ هِشَامِ بْنِ عُبَيْدِ اللَّهِ الرَّازِيِّ: "مَنْ لَمْ يَعْرِفِ اخْتِلَافَ الْقِرَاءَةِ فَلَيْسَ بِقَارِئٍ، وَمَنْ لَمْ يَعْرِفِ اخْتِلَافَ الْفُقَهَاءِ فَلَيْسَ بِفَقِيهٍ"».</p><small>«الموافقات» للشاطبي (٥/ ١٢٢)، وعزا الأثرين إلى «جامع بيان العلم» لابن عبد البر.</small></div>
-      <div class="qt"><b class="w">في أنَّ المفتيَ يعرفُ الخلاف</b><p>وفيه: «وَعَنْ عَطَاءٍ: "لَا يَنْبَغِي لِأَحَدٍ أَنْ يُفْتِيَ النَّاسَ حَتَّى يَكُونَ عَالِمًا بِاخْتِلَافِ النَّاسِ؛ فَإِنَّهُ إِنْ لَمْ يَكُنْ كَذَلِكَ رَدَّ مِنَ الْعِلْمِ مَا هُوَ أَوْثَقُ من الذي في يديه"».</p><small>«الموافقات» للشاطبي (٥/ ١٢٢).</small></div>
-      <div class="qt"><b class="w">في ذمِّ تتبُّعِ الرُّخص</b><p>قال ابنُ القيِّم: «وقال سليمان التيمي: إن أخذت برخصة كل عالم اجتمع فيك الشرُّ كله، قال ابن عبد البر: هذا إجماع لا أعلم فيه خلافًا».</p><small>«إعلام الموقعين» لابن القيم (٥/ ٢٣٧).</small></div>
-      <div class="qt"><b class="w">في العامِّيِّ يقرأُ الخلاف</b><p>قال الشَّيخُ ابنُ عثيمين: «الواقع أن كثيراً من المسائل في الفقه في الدين لا تخلو من خلاف، وإذا كان العامي الذي لا يعرف يطالع كتب العلماء ويعمل بالأسهل عنده، فهذا حرام، ولهذا قال العلماء: (من تتبع الرخص فقد فسق) أي صار فاسقاً».</p><small>«مجموع فتاوى ورسائل العثيمين» (٢٣/ ١٩٨).</small></div>
-      <div class="qt"><b class="w">في مصدرِ الفتوى</b><p>وقال: «لا يجوز للإنسان إذا استفتى عالماً واثقًا بقوله أن يستفتي غيره؛ لأن هذا يؤدي إلى التلاعب بدين الله وتتبع الرخص ... وإذا اختلفت العلماء عليه في الفتيا ... فإنه يتبع من يراه إلى الحق أقرب في علمه ودينه».</p><small>«مجموع فتاوى ورسائل العثيمين» (٢٦/ ٣٨٩).</small></div>
-    </div>
-  </div></section>
 
   <section class="sec pad"><div class="col" style="max-width:62rem">
     <div class="spread">
@@ -682,7 +710,7 @@ $('view').addEventListener('click',e=>{
   let el;
   if(el=e.target.closest('sup.fn')){const f=el.closest('.blk')&&el.closest('.blk').querySelector('.fns');if(f)f.classList.toggle('open');return}
   if(el=e.target.closest('[data-pdf]')){downloadPdf();return}
-  if(el=e.target.closest('[data-jump]')){const t=document.getElementById(el.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(el=e.target.closest('[data-jump]')){const t=document.getElementById(el.dataset.jump);if(t)t.scrollIntoView({behavior:'auto',block:'start'});return}
   const ctx=()=>{const s=e.target.closest('[data-mid]');return s?FLAT.find(x=>x.id===s.dataset.mid):CUR};
   if(el=e.target.closest('[data-share]')){openShare(itemPayload(CUR,CUR.blocks[+el.dataset.share]));return}
   if(el=e.target.closest('[data-sitem]')){const m=ctx();const[i,k]=el.dataset.sitem.split(':').map(Number);openShare(sumItemPayload(m,m.blocks[i],k));return}
@@ -815,6 +843,20 @@ async function makeCard(){
   CARD_FILE=null;cv.toBlob(b=>{if(b)CARD_FILE=new File([b],'card.png',{type:'image/png'})},'image/png');
   if(cut)toast('النصُّ أطولُ من البطاقة؛ اقتُصرَ على أوَّلِه، وشارِكه نصًّا كاملًا');
 }
+
+/* مقصد التطبيق: يظهر عند أوَّل استخدام ويُلزمُ بقراءته */
+function showIntro(force){
+  if(!force&&store.get('introOK')==='1')return;
+  const box=$('intro'),body=$('introBody'),ok=$('introOk');
+  body.innerHTML=PURPOSE;box.hidden=false;document.body.style.overflow='hidden';body.scrollTop=0;
+  const chk=()=>{const max=body.scrollHeight-body.clientHeight;const r=max<=4?1:Math.min(1,body.scrollTop/max);$('introProg').style.width=(r*100)+'%';if(r>=.985){ok.disabled=false;$('introHint').textContent='جزاك اللهُ خيرًا، وبارك في علمك.'}};
+  body.onscroll=chk;setTimeout(chk,300);body.focus();
+  ok.onclick=()=>{store.set('introOK','1');box.hidden=true;document.body.style.overflow=''};
+}
+/* زرُّ العودة إلى الأعلى */
+const toTop=$('toTop');
+addEventListener('scroll',()=>{toTop.hidden=scrollY<500},{passive:true});
+toTop.onclick=()=>{const tabs=location.hash==='#khilaf'&&document.querySelector('.kmap-tabs');if(tabs){tabs.scrollIntoView({behavior:'auto',block:'center'})}else scrollTo({top:0,behavior:'auto'})};
 
 /* البحث */
 let st;
