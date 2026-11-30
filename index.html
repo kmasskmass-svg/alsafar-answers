@@ -1,11 +1,27 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" prefix="og: https://ogp.me/ns#">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16193a">
 <title>الجامع لمسائل الصلاة في السفر</title>
 <meta name="description" content="تطبيقٌ تفاعليٌّ لكتاب الجامع لمسائل الصلاة في السفر: تصفُّحٌ وبحثٌ وخلاصاتٌ ومشاركةٌ وبطاقاتٌ مزخرفة.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="الجامع لمسائل الصلاة في السفر">
+<meta property="og:title" content="الجامع لمسائل الصلاة في السفر">
+<meta property="og:description" content="٦٤ مسألةً في صلاة المسافر بنصوصها من كتب أصحابها، مع خلاصاتٍ وبطاقاتٍ للمشاركة وتحميل الكتاب PDF. إعداد: كليب بن أحمد بن ضيف الله الزهراني.">
+<meta property="og:url" content="https://kmasskmass-svg.github.io/alsafar-answers/">
+<meta property="og:image" content="https://kmasskmass-svg.github.io/alsafar-answers/og.jpg">
+<meta property="og:image:secure_url" content="https://kmasskmass-svg.github.io/alsafar-answers/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="الجامع لمسائل الصلاة في السفر">
+<meta property="og:locale" content="ar_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://kmasskmass-svg.github.io/alsafar-answers/og.jpg">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
@@ -316,6 +332,9 @@ const BOOK='الجامع لمسائل الصلاة في السفر';
 const AUTHOR='كليب بن أحمد بن ضيف الله الزهراني';
 const DUA='غفر الله له ولوالديه وزوجه وأصلح له في ذريته';
 const SIGN='إعداد: '+AUTHOR;
+const SITE='https://kmasskmass-svg.github.io/alsafar-answers/';
+const SITE_SHORT='kmasskmass-svg.github.io/alsafar-answers';
+let LASTM=null;
 const AD='٠١٢٣٤٥٦٧٨٩';
 const ar=n=>String(n).replace(/\d/g,d=>AD[d]);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -505,7 +524,7 @@ function showHome(){
     h+=`<button class="stop" data-go="${go}"><span>${esc(b.title)}</span><small>${c?ar(c)+' مسألة':''}</small></button>`;
   });
   h+=`</div>
-    <div class="foot"><b>${BOOK}</b><br>إعداد: ${esc(AUTHOR)}، ${esc(DUA)}<br>للتواصل: kmasskmass@gmail.com</div>
+    <div class="foot"><b>${BOOK}</b><br>إعداد: ${esc(AUTHOR)}، ${esc(DUA)}<br>للتواصل: kmasskmass@gmail.com<br><a href="${SITE}" target="_blank" rel="noopener" style="direction:ltr;display:inline-block">${SITE_SHORT}</a></div>
   </div></section>`;
   $('view').innerHTML=h;scrollTo(0,0);
 }
@@ -568,17 +587,17 @@ $('view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('s
 
 /* محتوى المشاركة */
 const head=m=>(m.ord?label(m)+': ':'')+m.title;
-function itemPayload(m,b){
+function itemPayload(m,b){LASTM=m;
   const body=plain(b.x).trim(),who=b._auth||'',ref=(b.n||[]).join('؛ ');
   const kind=b.t==='hadith'?'حديثٌ شريف':b.t==='aya'?'آيةٌ كريمة':'نصٌّ منقول';
   return {kind,title:head(m),who,body:b.t==='aya'?'﴿'+body+'﴾':body,ref,
     text:`${BOOK}\n${head(m)}\n\n${who?who+':\n':''}${b.t==='aya'?'﴿'+body+'﴾':body}${ref?'\n\n[المصدر: '+ref+']':''}\n\n${SIGN}`};
 }
-function sumItemPayload(m,s,k){const body=plain(s.items[k]);
+function sumItemPayload(m,s,k){LASTM=m;const body=plain(s.items[k]);
   return {kind:'من خلاصة المسألة',title:head(m),who:'',body,ref:'',text:`${BOOK}\n${head(m)}\n\nمن خلاصة المسألة:\n${body}\n\n${SIGN}`}}
-function sumPayload(m){const items=m.sum.items.map(plain);
+function sumPayload(m){LASTM=m;const items=m.sum.items.map(plain);
   return {kind:'خلاصة المسألة',title:head(m),who:'',body:items,ref:'',text:`${BOOK}\n${head(m)}\n\nخلاصة المسألة:\n${items.map(x=>'◆ '+x).join('\n')}\n\n${SIGN}`}}
-function masPayload(m){
+function masPayload(m){LASTM=m;
   if(!m.sum)return {kind:'مسألة',title:head(m),who:'',body:m.title,ref:'',text:`${BOOK}\n${head(m)}\n\n${SIGN}`};
   const p=sumPayload(m);p.kind='مسألة';p.text=`${BOOK}\n${head(m)}\n\nخلاصتها:\n${p.body.map(x=>'◆ '+x).join('\n')}\n\n${SIGN}`;return p;
 }
@@ -587,9 +606,11 @@ function masPayload(m){
 let PAY=null,THEME=+(store.get('cardTheme')||0)||0;
 const ov=$('ov');
 function openShare(p,card){
+  const link=SITE+(LASTM?'#'+LASTM.id:'');p.link=link;
+  if(!p._l){p.text+='\n\nاقرأ المسألة كاملة:\n'+link;p._l=1}
   PAY=p;$('shPrev').textContent=p.text;$('shT').textContent='مشاركة: '+p.kind;
   $('aWa').href='https://wa.me/?text='+encodeURIComponent(p.text);
-  $('aTg').href='https://t.me/share/url?url='+encodeURIComponent(BOOK)+'&text='+encodeURIComponent(p.text.replace(BOOK+'\n',''));
+  $('aTg').href='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(p.text.replace(BOOK+'\n','').replace('\n\nاقرأ المسألة كاملة:\n'+link,''));
   $('cardBox').classList.remove('open');ov.hidden=false;$('shX').focus();
   if(card)makeCard();
 }
@@ -627,7 +648,7 @@ async function makeCard(){
   const paras=Array.isArray(PAY.body)?PAY.body:[(PAY.who?PAY.who+': ':'')+PAY.body];
   const layout=s=>{ctx.font=`400 ${s}px Amiri, serif`;const lh=s*1.72,gap=s*.7;const out=[];let h=0;paras.forEach((p,pi)=>{wrap(ctx,(paras.length>1?'◆ ':'')+p,TW).forEach(l=>{out.push({l,y:h});h+=lh});if(pi<paras.length-1)h+=gap});return {out,h,lh,s}};
   ctx.font=FR;let rl=PAY.ref?wrap(ctx,'المصدر: '+PAY.ref,TW):[];if(rl.length>3){rl=rl.slice(0,3);rl[2]+=' …'}
-  const refH=rl.length?rl.length*36+24:0,FOOT=260,MAXH=2600;
+  const refH=rl.length?rl.length*36+24:0,FOOT=300,MAXH=2650;
   let L;for(let s=42;s>=28;s-=2){L=layout(s);if(bodyTop+L.h+40+refH+FOOT<=MAXH)break}
   let cut=false;const room=MAXH-bodyTop-40-refH-FOOT;
   if(L.h>room){L.out=L.out.filter(o=>o.y+L.lh<=room);L.out[L.out.length-1].l+=' …';L.h=L.out[L.out.length-1].y+L.lh;cut=true}
@@ -650,6 +671,7 @@ async function makeCard(){
   const ft=H-FOOT;orn(ft+70);
   ctx.fillStyle=T.gold;ctx.font='700 38px Amiri, serif';ctx.fillText(SIGN,W/2,ft+138);
   ctx.fillStyle=T.muted;ctx.font='400 26px Amiri, serif';ctx.fillText(DUA,W/2,ft+182);
+  ctx.direction='ltr';ctx.fillStyle=T.gold;ctx.font='500 25px "IBM Plex Sans Arabic", sans-serif';ctx.fillText(SITE_SHORT,W/2,ft+226);ctx.direction='rtl';
   $('cardImg').src=cv.toDataURL('image/png');
   if(cut)toast('النصُّ أطولُ من البطاقة؛ اقتُصرَ على أوَّلِه، وشارِكه نصًّا كاملًا');
 }
