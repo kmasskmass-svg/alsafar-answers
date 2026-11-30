@@ -113,7 +113,7 @@ main{min-width:0}
 .sec{padding-block:2.6rem 1rem}
 .sec h2{font-family:var(--f-disp);font-weight:700;font-size:clamp(1.7rem,4vw,2.3rem);color:var(--ink);margin:0 0 .3rem;line-height:1.4}
 .sec .lead{font-family:var(--f-body);font-size:1.2rem;line-height:2.05;margin:.6rem 0;max-width:44rem}
-.kicker{font-size:.82rem;color:var(--accent-ink);font-weight:600}
+.kicker{display:block;font-size:.85rem;line-height:1.7;margin-bottom:.4rem;color:var(--accent-ink);font-weight:600}
 .why{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:2rem;align-items:start}
 .who{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:1.2rem 1.3rem}
 .who h3{margin:0 0 .5rem;font-family:var(--f-disp);font-size:1.3rem;color:var(--teal);font-weight:700}
@@ -237,6 +237,26 @@ sup.fn{font-family:var(--f-ui);font-size:.64em;color:var(--accent-ink);cursor:po
 .sw i{width:.8rem;height:.8rem;border-radius:50%;display:inline-block}
 .sw.on{border-color:var(--accent);background:var(--soft)}
 .sw.main{background:var(--night);color:#fff;border-color:var(--night)}
+.editor{width:100%;max-width:25rem;display:flex;flex-direction:column;gap:.45rem;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:.8rem}
+.editor label{font-size:.8rem;color:var(--muted)}
+.editor input,.editor textarea{width:100%;font-family:var(--f-body);font-size:1.02rem;line-height:1.8;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.45rem .65rem;direction:rtl}
+.editor textarea{min-height:9rem;resize:vertical}
+.editor input:focus,.editor textarea:focus{outline:2px solid var(--dawn);outline-offset:0}
+.edbtn{align-self:stretch;max-width:25rem;width:100%}
+.adab{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:.9rem;margin-top:1.1rem}
+.qt{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;display:flex;flex-direction:column;gap:.4rem;min-width:0}
+.qt p{margin:0;font-family:var(--f-body);font-size:1.12rem;line-height:2}
+.qt small{color:var(--muted);font-size:.8rem;line-height:1.7}
+.qt b.w{color:var(--teal);font-size:.92rem}
+.ayabox{background:var(--soft);border-radius:16px;padding:1rem 1.2rem;text-align:center;font-family:var(--f-body);font-size:1.35rem;line-height:2;margin-top:1rem;border:1px solid color-mix(in srgb,var(--accent) 30%,transparent)}
+.ayabox small{display:block;font-family:var(--f-ui);font-size:.8rem;color:var(--muted)}
+.spread{background:var(--box);color:#f1efff;border-radius:22px;padding:1.6rem 1.5rem;position:relative;overflow:hidden;border:1px solid var(--boxline)}
+.spread h2{color:#fff}
+.spread .kicker{color:var(--dawn2)}
+.spread .hd{font-family:var(--f-body);font-size:1.55rem;line-height:2;margin:.8rem 0 .2rem;color:var(--dawn2)}
+.spread .hd small{display:block;font-family:var(--f-ui);font-size:.8rem;color:#c7c9ea}
+.spread p.l{font-family:var(--f-body);font-size:1.12rem;line-height:2;margin:.4rem 0 1rem;color:#e9e7fb;max-width:44rem}
+.fatwa{font-size:.8rem;color:#c7c9ea;margin:.7rem .2rem 0;position:relative;line-height:1.8}
 .hint{font-size:.8rem;color:var(--muted);text-align:center;line-height:1.75;margin:0}
 
 /* زرُّ التواصل العائم */
@@ -305,6 +325,14 @@ sup.fn{font-family:var(--f-ui);font-size:.64em;color:var(--accent-ink);cursor:po
     </div>
     <div class="cardbox" id="cardBox">
       <div class="row" id="swatches"></div>
+      <button class="sw edbtn" id="edToggle" type="button" aria-expanded="false">✎ تحرير نصِّ البطاقةِ قبل تصديرها</button>
+      <div class="editor" id="editor" hidden>
+        <label for="edTitle">العنوان</label><input id="edTitle" type="text">
+        <label for="edBody">النصُّ (افصل بين الفقرات بسطرٍ فارغ)</label><textarea id="edBody"></textarea>
+        <label for="edRef">المصدر (اتركه فارغًا لحذفه)</label><input id="edRef" type="text">
+        <div class="row" style="justify-content:flex-start"><button class="sw main" id="edApply" type="button">تحديث البطاقة</button><button class="sw" id="edReset" type="button">استعادة النصِّ الأصليّ</button></div>
+        <p class="hint" style="text-align:right">التعديلُ يغيِّرُ البطاقةَ وحدها، ولا يغيِّرُ الكتاب. فاحرصْ على الأمانةِ في النَّقلِ، ولا تنسبْ إلى عالمٍ ما لم يقلْه.</p>
+      </div>
       <label class="hint" style="display:flex;gap:.45rem;align-items:center;cursor:pointer;color:var(--ink)"><input type="checkbox" id="attachTxt"> إرفاقُ عنوانِ المسألةِ ورابطِها مع البطاقة</label>
       <button class="btn pri" id="shareImg" type="button" style="width:100%;max-width:25rem;justify-content:center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>مشاركة البطاقة (واتساب، الحالة، تيليجرام…)</button>
       <img id="cardImg" alt="بطاقة المشاركة">
@@ -460,7 +488,7 @@ function sumHtml(b,m,i){
   const items=b.items.map((t,k)=>`<li>${m?`<button class="mini" data-sitem="${i}:${k}" aria-label="مشاركة هذه الفقرة">${I.share}</button>`:''}${fmt(t)}</li>`).join('');
   return `<section class="sum" id="SUM"${m?` data-mid="${m.id}"`:''}><h2>${I.star}${esc(b.h.replace(/:$/,''))}</h2><ol>${items}</ol>${m?`<div class="acts1">
     <button class="chip gold" data-sumcard="${i}">${I.card} بطاقة الخلاصة</button>
-    <button class="chip" data-sumshare="${i}">${I.share} مشاركة الخلاصة</button></div>`:''}</section>`;
+    <button class="chip" data-sumshare="${i}">${I.share} مشاركة الخلاصة</button></div><p class="fatwa">هذه الخلاصةُ حكايةٌ لأقوالِ أهلِ العلمِ في المسألةِ، وليست فتوى؛ والفتوى تُطلبُ من أهلِها.</p>`:''}</section>`;
 }
 
 /* الرئيسية */
@@ -507,14 +535,46 @@ function showHome(){
 
   <section class="sec pad"><div class="col" style="max-width:62rem">
     <div class="kicker">كيف تستفيدُ منه؟</div>
-    <h2>ستُّ طرقٍ للانتفاعِ بالكتاب</h2>
+    <h2>طرقُ الانتفاعِ بالتَّطبيق</h2>
     <div class="steps">
-      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span><b>تصفَّحْ طريقَ المسائل</b><p>الفهرسُ الجانبيُّ يعرضُ الأبوابَ ومسائلَها محطَّاتٍ متتابعة، ويعلِّمُ ما قرأتَه منها.</p></div>
-      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1.5" fill="currentColor"/><circle cx="14" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="17" r="1.5" fill="currentColor"/></svg></span><b>تنقَّلْ بين الطَّبقات</b><p>كلُّ مسألةٍ مرتَّبةٌ: الآياتُ، فالأحاديثُ، فالآثارُ، فالمذاهبُ الأربعةُ، فالمحقِّقون، فالمعاصرون، ثمَّ الخلاصة؛ وأزرارٌ في أعلاها تنقلُك إلى أيِّ طبقة.</p></div>
+      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span><b>تصفَّحْ طريقَ المسائل</b><p>الفهرسُ الجانبيُّ (زرُّ ☰ في الجوال) يعرضُ الأبوابَ ومسائلَها محطَّاتٍ متتابعة، ويعلِّمُ ما قرأتَه منها، وفي رأسِ كلِّ مسألةٍ موضعُك من الكتاب.</p></div>
+      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1.5" fill="currentColor"/><circle cx="14" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="17" r="1.5" fill="currentColor"/></svg></span><b>تنقَّلْ بين الطَّبقات</b><p>كلُّ مسألةٍ مرتَّبةٌ: الآياتُ، فالأحاديثُ، فالآثارُ، فالمذاهبُ الأربعةُ، فالمحقِّقون، فالمعاصرون، ثمَّ الخلاصة؛ والأزرارُ في أعلاها تنقلُك إلى أيِّ طبقة. واضغطْ رقمَ الحاشيةِ ليظهرَ المصدر.</p></div>
       <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><b>ابحثْ بلا تشكيل</b><p>اكتبْ كلمةً مثل «الطَّائرة» أو «المبتعث» أو «عرفة» لتظهرَ كلُّ مسألةٍ وردت فيها، بلا حاجةٍ إلى ضبطِ الحركاتِ والهمزات.</p></div>
-      <div class="step"><span class="ic">${I.star}</span><b>اقرأ الخلاصاتِ أوَّلًا</b><p>لكلِّ مسألةٍ خلاصةٌ تجمعُ أقوالَ المذاهبِ والعلماءِ فيها، ولها صفحةٌ مستقلَّةٌ تعرضُ الخلاصاتِ كلَّها متتابعة.</p></div>
-      <div class="step"><span class="ic">${I.share}</span><b>شاركْ بالنِّسبة</b><p>بجوارِ كلِّ نصٍّ وكلِّ فقرةٍ من الخلاصةِ زرُّ مشاركةٍ إلى واتساب أو تيليجرام أو نسخٍ، ومعه اسمُ الكتابِ والمسألةِ والمصدر.</p></div>
-      <div class="step"><span class="ic">${I.card}</span><b>بطاقاتٌ مزخرفة</b><p>حوِّلْ أيَّ نصٍّ أو خلاصةٍ إلى بطاقةٍ مزخرفةٍ بأربعةِ ألوانٍ لنشرِها في المجموعاتِ والحالات.</p></div>
+      <div class="step"><span class="ic">${I.star}</span><b>اقرأ الخلاصاتِ أوَّلًا</b><p>لكلِّ مسألةٍ خلاصةٌ تحكي أقوالَ المذاهبِ والعلماءِ فيها، ولها صفحةٌ مستقلَّةٌ تعرضُ الخلاصاتِ كلَّها متتابعة.</p></div>
+      <div class="step"><span class="ic">${I.share}</span><b>شاركِ النَّصَّ بنسبتِه</b><p>بجوارِ كلِّ نصٍّ وكلِّ فقرةٍ من الخلاصةِ زرُّ مشاركةٍ إلى واتساب أو تيليجرام أو نسخٍ، ومعه اسمُ الكتابِ والمسألةِ والمصدرُ ورابطٌ يفتحُ المسألةَ نفسَها.</p></div>
+      <div class="step"><span class="ic">${I.card}</span><b>بطاقةٌ مزخرفةٌ تُشارَكُ صورةً</b><p>حوِّلْ أيَّ نصٍّ أو خلاصةٍ إلى بطاقةٍ بأربعةِ ألوان، ثمَّ اضغطْ «مشاركة البطاقة» لترسلَها صورةً إلى واتساب أو حالتِه أو تيليجرام، أو احفظْها أو انسخْها.</p></div>
+      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></span><b>حرِّرْ نصَّ البطاقة</b><p>قبل التَّصديرِ اضغطْ «تحرير نصِّ البطاقة» لتختصرَ النَّصَّ أو تعدِّلَ العنوانَ أو المصدر، ثمَّ «تحديث البطاقة»؛ مع الأمانةِ في النَّقل.</p></div>
+      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><b>إرفاقُ الرَّابطِ اختياريّ</b><p>تُرسَلُ البطاقةُ صورةً وحدَها، فإن أردتَ إرفاقَ عنوانِ المسألةِ ورابطِها معها فعِّلْ خيارَ الإرفاقِ فوق زرِّ المشاركة.</p></div>
+      <div class="step"><span class="ic">${I.dl}</span><b>الكتابُ كاملًا PDF</b><p>زرُّ «الكتاب PDF» في الشَّريطِ العلويِّ ينزِّلُ نسخةَ الكتابِ الكاملةَ للقراءةِ دون اتِّصالٍ أو للطِّباعة.</p></div>
+      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></span><b>راحةُ القراءة</b><p>كبِّرِ الخطَّ أو صغِّرْه بزرَّي «أ+» و«أ−»، ويتحوَّلُ التَّطبيقُ إلى الوضعِ اللَّيليِّ تلقائيًّا إذا كان جهازُك عليه.</p></div>
+      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span><b>تواصلْ مع المعدّ</b><p>الزِّرُّ العائمُ أسفلَ الشَّاشةِ يعرضُ بريدَ المعدِّ للملاحظاتِ والاقتراحاتِ وتصويبِ الأخطاء.</p></div>
+    </div>
+  </div></section>
+
+  <section class="sec pad"><div class="col" style="max-width:62rem">
+    <div class="kicker">تنبيهٌ في مقصدِ الكتاب</div>
+    <h2>معرفةُ الخلافِ لا التَّخيُّرُ بالتَّشهِّي</h2>
+    <p class="lead">ليس الغرضُ من هذا الكتابِ وتطبيقِه أن يتخيَّرَ القارئُ من الأقوالِ ما يوافقُ هواه، ولا أن يتتبَّعَ الرُّخصَ؛ وإنَّما الغرضُ الوقوفُ على أقوالِ أهلِ العلمِ في المسائل، ومعرفةُ مواضعِ الإجماعِ ومواضعِ الخلاف، وأدلَّةِ كلِّ فريق، وأنَّ الخلافَ في كثيرٍ منها معتبرٌ قائمٌ بين الأئمَّة. وأمَّا الفتوى في النَّازلةِ فلها أهلُها: يسألُ المسلمُ من يثقُ بعلمِه ودينِه، ويعملُ بقولِه، ولا يتنقَّلُ بين الفتاوى طلبًا للأيسر. والخلاصاتُ في آخرِ المسائلِ حكايةٌ للأقوالِ لا فتوى.</p>
+    <div class="ayabox">﴿فَاسْأَلُوا أَهْلَ الذِّكْرِ إِنْ كُنْتُمْ لَا تَعْلَمُونَ﴾<small>[النحل: ٤٣]</small></div>
+    <div class="adab">
+      <div class="qt"><b class="w">في أنَّ معرفةَ الخلافِ من العلم</b><p>قال الشَّاطبيُّ: «وَلِذَلِكَ جَعَلَ النَّاسُ الْعِلْمَ مَعْرِفَةَ الِاخْتِلَافِ. فَعَنْ قَتَادَةَ: "مَنْ لَمْ يَعْرِفْ الِاخْتِلَافَ لَمْ يشمَّ أنفُه الْفِقْهَ". وَعَنْ هِشَامِ بْنِ عُبَيْدِ اللَّهِ الرَّازِيِّ: "مَنْ لَمْ يَعْرِفِ اخْتِلَافَ الْقِرَاءَةِ فَلَيْسَ بِقَارِئٍ، وَمَنْ لَمْ يَعْرِفِ اخْتِلَافَ الْفُقَهَاءِ فَلَيْسَ بِفَقِيهٍ"».</p><small>«الموافقات» للشاطبي (٥/ ١٢٢)، وعزا الأثرين إلى «جامع بيان العلم» لابن عبد البر.</small></div>
+      <div class="qt"><b class="w">في أنَّ المفتيَ يعرفُ الخلاف</b><p>وفيه: «وَعَنْ عَطَاءٍ: "لَا يَنْبَغِي لِأَحَدٍ أَنْ يُفْتِيَ النَّاسَ حَتَّى يَكُونَ عَالِمًا بِاخْتِلَافِ النَّاسِ؛ فَإِنَّهُ إِنْ لَمْ يَكُنْ كَذَلِكَ رَدَّ مِنَ الْعِلْمِ مَا هُوَ أَوْثَقُ من الذي في يديه"».</p><small>«الموافقات» للشاطبي (٥/ ١٢٢).</small></div>
+      <div class="qt"><b class="w">في ذمِّ تتبُّعِ الرُّخص</b><p>قال ابنُ القيِّم: «وقال سليمان التيمي: إن أخذت برخصة كل عالم اجتمع فيك الشرُّ كله، قال ابن عبد البر: هذا إجماع لا أعلم فيه خلافًا».</p><small>«إعلام الموقعين» لابن القيم (٥/ ٢٣٧).</small></div>
+      <div class="qt"><b class="w">في العامِّيِّ يقرأُ الخلاف</b><p>قال الشَّيخُ ابنُ عثيمين: «الواقع أن كثيراً من المسائل في الفقه في الدين لا تخلو من خلاف، وإذا كان العامي الذي لا يعرف يطالع كتب العلماء ويعمل بالأسهل عنده، فهذا حرام، ولهذا قال العلماء: (من تتبع الرخص فقد فسق) أي صار فاسقاً».</p><small>«مجموع فتاوى ورسائل العثيمين» (٢٣/ ١٩٨).</small></div>
+      <div class="qt"><b class="w">في مصدرِ الفتوى</b><p>وقال: «لا يجوز للإنسان إذا استفتى عالماً واثقًا بقوله أن يستفتي غيره؛ لأن هذا يؤدي إلى التلاعب بدين الله وتتبع الرخص ... وإذا اختلفت العلماء عليه في الفتيا ... فإنه يتبع من يراه إلى الحق أقرب في علمه ودينه».</p><small>«مجموع فتاوى ورسائل العثيمين» (٢٦/ ٣٨٩).</small></div>
+    </div>
+  </div></section>
+
+  <section class="sec pad"><div class="col" style="max-width:62rem">
+    <div class="spread">
+      <div class="kicker">انشرْ ولك الأجر</div>
+      <h2>دُلَّ غيرَك على هذا الكتاب</h2>
+      <div class="hd">قال رسولُ اللهِ ﷺ: «مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ»<small>رواه مسلم (١٨٩٣)، من حديث أبي مسعودٍ الأنصاريِّ رضي الله عنه.</small></div>
+      <p class="l">كلُّ مسافرٍ يقرأُ مسألةً بسببِك، فيصلِّي على علمٍ، لك مثلُ أجرِه إن شاء الله. أرسلْ رابطَ التَّطبيقِ إلى أهلِك وأصحابِك ومجموعاتِ الحجِّ والعمرةِ والمبتعثين، أو انشرْ بطاقتَه في حالتِك.</p>
+      <div class="row" style="justify-content:flex-start">
+        <button class="btn pri" data-appcard="1">${I.card} بطاقةُ التَّطبيقِ للنَّشر</button>
+        <button class="btn gh" data-appshare="1">${I.share} مشاركةُ الرَّابطِ نصًّا</button>
+      </div>
     </div>
   </div></section>
 
@@ -584,6 +644,8 @@ $('view').addEventListener('click',e=>{
   if(el=e.target.closest('[data-sumshare]')){openShare(sumPayload(ctx()));return}
   if(el=e.target.closest('[data-sumcard]')){openShare(sumPayload(ctx()),true);return}
   if(el=e.target.closest('[data-masshare]')){openShare(masPayload(CUR));return}
+  if(el=e.target.closest('[data-appcard]')){openShare(appPayload(),true);return}
+  if(el=e.target.closest('[data-appshare]')){openShare(appPayload());return}
   if(el=e.target.closest('[data-go]')){location.hash=el.dataset.go;return}
 });
 $('view').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('sup.fn'))e.target.click()});
@@ -605,16 +667,21 @@ function masPayload(m){LASTM=m;
   const p=sumPayload(m);p.kind='مسألة';p.text=`${BOOK}\n${head(m)}\n\nخلاصتها:\n${p.body.map(x=>'◆ '+x).join('\n')}\n\n${SIGN}`;return p;
 }
 
+function appPayload(){LASTM=null;
+  const body=['تطبيقٌ يجمعُ ٦٤ مسألةً في صلاةِ المسافرِ، بنصوصِها من كتبِ أهلِ العلمِ معزوَّةً إلى مصادرِها، مع خلاصاتٍ وبطاقاتٍ للمشاركةِ وتحميلِ الكتابِ PDF.','قال رسولُ اللهِ ﷺ: «مَنْ دَلَّ عَلَى خَيْرٍ فَلَهُ مِثْلُ أَجْرِ فَاعِلِهِ» رواه مسلم.','افتحْه وانشرْه، ولك مثلُ أجرِ من انتفعَ به إن شاء الله.'];
+  return {kind:'دعوةٌ إلى الانتفاعِ بالكتاب',title:BOOK,who:'',body,ref:'',_l:1,link:SITE,
+    text:`${BOOK}\n${SIGN}\n\n${body[0]}\n\n${body[1]}\n\nافتح التطبيق:\n${SITE}`};
+}
 /* نافذة المشاركة */
 let PAY=null,THEME=+(store.get('cardTheme')||0)||0;
 const ov=$('ov');
 function openShare(p,card){
-  const link=SITE+(LASTM?'#'+LASTM.id:'');p.link=link;
+  const link=p.link||(SITE+(LASTM?'#'+LASTM.id:''));p.link=link;
   if(!p._l){p.text+='\n\nاقرأ المسألة كاملة:\n'+link;p._l=1}
   PAY=p;$('shPrev').textContent=p.text;$('shT').textContent='مشاركة: '+p.kind;
   $('aWa').href='https://wa.me/?text='+encodeURIComponent(p.text);
   $('aTg').href='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(p.text.replace(BOOK+'\n','').replace('\n\nاقرأ المسألة كاملة:\n'+link,''));
-  $('cardBox').classList.remove('open');ov.hidden=false;$('shX').focus();
+  $('cardBox').classList.remove('open');$('editor').hidden=true;$('edToggle').setAttribute('aria-expanded','false');ov.hidden=false;$('shX').focus();
   if(card)makeCard();
 }
 const closeShare=()=>{ov.hidden=true};
@@ -623,6 +690,13 @@ ov.addEventListener('click',e=>{if(e.target===ov)closeShare()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeShare();closeToc();cp.hidden=true}});
 $('aCp').onclick=()=>copyText(PAY.text,'نُسخَ النصُّ',$('shPrev'));
 $('aCd').onclick=()=>makeCard();
+
+/* تحرير البطاقة */
+function origBodyText(){return Array.isArray(PAY.body)?PAY.body.join('\n\n'):((PAY.who?PAY.who+': ':'')+PAY.body)}
+function fillEditor(){$('edTitle').value=PAY.eTitle!=null?PAY.eTitle:PAY.title;$('edBody').value=PAY.eBody!=null?PAY.eBody.join('\n\n'):origBodyText();$('edRef').value=PAY.eRef!=null?PAY.eRef:(PAY.ref||'')}
+$('edToggle').onclick=()=>{const e=$('editor');e.hidden=!e.hidden;$('edToggle').setAttribute('aria-expanded',String(!e.hidden));if(!e.hidden){fillEditor();$('edBody').focus()}};
+$('edApply').onclick=()=>{PAY.eTitle=$('edTitle').value.trim();const parts=$('edBody').value.split(/\n\s*\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);PAY.eBody=parts.length?parts:[''];PAY.eRef=$('edRef').value.trim();makeCard();toast('حُدِّثت البطاقة')};
+$('edReset').onclick=()=>{delete PAY.eTitle;delete PAY.eBody;delete PAY.eRef;fillEditor();makeCard();toast('استُعيدَ النصُّ الأصليّ')};
 
 /* البطاقة */
 const THEMES=[
@@ -656,16 +730,19 @@ async function makeCard(){
   const T=THEMES[THEME],cv=$('cv'),W=1080,TW=W-240;
   let ctx=cv.getContext('2d');ctx.direction='rtl';
   const FT='700 46px Amiri, serif',FR='400 26px "IBM Plex Sans Arabic", sans-serif';
-  ctx.font=FT;let tl=wrap(ctx,PAY.title,W-260);if(tl.length>4){tl=tl.slice(0,4);tl[3]+=' …'}
+  const TITLE=PAY.eTitle!=null?PAY.eTitle:PAY.title, REF=PAY.eRef!=null?PAY.eRef:PAY.ref;
+  ctx.font=FT;let tl=wrap(ctx,TITLE,W-260);if(tl.length>4){tl=tl.slice(0,4);tl[3]+=' …'}
   const bodyTop=330+tl.length*66+62;
-  const paras=Array.isArray(PAY.body)?PAY.body:[(PAY.who?PAY.who+': ':'')+PAY.body];
+  const paras=PAY.eBody!=null?PAY.eBody:(Array.isArray(PAY.body)?PAY.body:[(PAY.who?PAY.who+': ':'')+PAY.body]);
   const layout=s=>{ctx.font=`400 ${s}px Amiri, serif`;const lh=s*1.72,gap=s*.7;const out=[];let h=0;paras.forEach((p,pi)=>{wrap(ctx,(paras.length>1?'◆ ':'')+p,TW).forEach(l=>{out.push({l,y:h});h+=lh});if(pi<paras.length-1)h+=gap});return {out,h,lh,s}};
-  ctx.font=FR;let rl=PAY.ref?wrap(ctx,'المصدر: '+PAY.ref,TW):[];if(rl.length>3){rl=rl.slice(0,3);rl[2]+=' …'}
+  ctx.font=FR;let rl=REF?wrap(ctx,'المصدر: '+REF,TW):[];if(rl.length>3){rl=rl.slice(0,3);rl[2]+=' …'}
   const refH=rl.length?rl.length*36+24:0,FOOT=300,MAXH=2650;
-  let L;for(let s=42;s>=28;s-=2){L=layout(s);if(bodyTop+L.h+40+refH+FOOT<=MAXH)break}
+  let L=null;for(let s=54;s>=42;s-=2){const l=layout(s);if(bodyTop+l.h+40+refH+FOOT<=1350){L=l;break}}
+  if(!L)for(let s=42;s>=28;s-=2){L=layout(s);if(bodyTop+L.h+40+refH+FOOT<=MAXH)break}
   let cut=false;const room=MAXH-bodyTop-40-refH-FOOT;
   if(L.h>room){L.out=L.out.filter(o=>o.y+L.lh<=room);L.out[L.out.length-1].l+=' …';L.h=L.out[L.out.length-1].y+L.lh;cut=true}
   const H=Math.max(1350,Math.ceil(bodyTop+L.h+40+refH+FOOT));
+  const SH=Math.max(0,(H-(bodyTop+L.h+40+refH+FOOT))/2);
   cv.height=H;ctx=cv.getContext('2d');ctx.direction='rtl';
   const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,T.bg);g.addColorStop(1,T.bg2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   ctx.globalAlpha=.07;for(let y=-40,r=0;y<H+60;y+=120,r++)for(let x=(r%2?60:0);x<W+60;x+=120)star(ctx,x,y,30,T.gold,2);ctx.globalAlpha=1;
@@ -677,10 +754,11 @@ async function makeCard(){
   ctx.fillStyle=T.muted;ctx.font='500 30px "IBM Plex Sans Arabic", sans-serif';ctx.fillText(PAY.kind,W/2,265);
   ctx.fillStyle=T.ink;ctx.font=FT;let y=335;tl.forEach(l=>{ctx.fillText(l,W/2,y);y+=66});
   orn(y+4);
-  ctx.fillStyle=T.panel;ctx.fillRect(100,bodyTop-22,W-200,L.h+34);
+  ctx.fillStyle=T.panel;ctx.fillRect(100,bodyTop+SH-22,W-200,L.h+34);
   ctx.textAlign='right';ctx.fillStyle=T.ink;ctx.font=`400 ${L.s}px Amiri, serif`;
-  L.out.forEach(o=>ctx.fillText(o.l,W-120,bodyTop+o.y+L.s*.95));
-  let ry=bodyTop+L.h+70;ctx.textAlign='center';ctx.fillStyle=T.muted;ctx.font=FR;rl.forEach(l=>{ctx.fillText(l,W/2,ry);ry+=36});
+  const CEN=paras.length===1&&L.out.length<=2;if(CEN)ctx.textAlign='center';
+  L.out.forEach(o=>ctx.fillText(o.l,CEN?W/2:W-120,bodyTop+SH+o.y+L.s*.95));
+  let ry=bodyTop+SH+L.h+70;ctx.textAlign='center';ctx.fillStyle=T.muted;ctx.font=FR;rl.forEach(l=>{ctx.fillText(l,W/2,ry);ry+=36});
   const ft=H-FOOT;orn(ft+70);
   ctx.fillStyle=T.gold;ctx.font='700 38px Amiri, serif';ctx.fillText(SIGN,W/2,ft+138);
   ctx.fillStyle=T.muted;ctx.font='400 26px Amiri, serif';ctx.fillText(DUA,W/2,ft+182);
