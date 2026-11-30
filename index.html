@@ -237,6 +237,22 @@ sup.fn{font-family:var(--f-ui);font-size:.64em;color:var(--accent-ink);cursor:po
 .sw i{width:.8rem;height:.8rem;border-radius:50%;display:inline-block}
 .sw.on{border-color:var(--accent);background:var(--soft)}
 .sw.main{background:var(--night);color:#fff;border-color:var(--night)}
+.kmap-tabs{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0 .4rem}
+.kchip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:.4rem .85rem;font-size:.84rem;display:inline-flex;gap:.4rem;align-items:center}
+.kchip b{font-variant-numeric:tabular-nums;background:var(--kc,var(--accent));color:#fff;border-radius:999px;min-width:1.5rem;padding:0 .35rem;font-size:.75rem;line-height:1.5rem;text-align:center}
+.kchip:hover{border-color:var(--kc,var(--accent))}
+.ksec{margin-top:2.2rem;scroll-margin-top:7rem}
+.ksec h2{font-family:var(--f-disp);font-size:1.7rem;margin:0;color:var(--kc,var(--ink));display:flex;align-items:center;gap:.5rem}
+.ksec h2 span{font-family:var(--f-ui);font-size:.8rem;color:var(--muted);font-weight:500}
+.knote{color:var(--muted);font-size:.88rem;line-height:1.8;margin:.3rem 0 .9rem}
+.kitem{background:var(--surface);border:1px solid var(--line);border-right:4px solid var(--kc,var(--accent));border-radius:14px;padding:.85rem 1rem .8rem;margin:.6rem 0;display:flex;flex-direction:column;gap:.35rem;min-width:0}
+.kitem .kt{font-family:var(--f-body);font-size:calc(var(--fs)*1.02);line-height:1.95;font-weight:700;display:flex;gap:.5rem}
+.kitem .kt i{font-style:normal;color:var(--kc,var(--accent));font-family:var(--f-ui);font-size:.85rem;font-variant-numeric:tabular-nums;padding-top:.35rem;flex:none}
+.kitem .kw{font-family:var(--f-body);font-size:1.02rem;line-height:1.9}
+.kitem .kr{font-size:.8rem;color:var(--muted);line-height:1.7}
+.kitem .acts1{margin:.2rem 0 0}
+.kitem .chip{padding:.3rem .7rem;font-size:.8rem}
+.k-ijma{--kc:#1f7a5a}.k-jumhur{--kc:#3b4a9e}.k-hanafi{--kc:#b8741a}.k-maliki{--kc:#0f6f86}.k-shafii{--kc:#7a4fa0}.k-hanbali{--kc:#a0473a}.k-shadh{--kc:#6b6f80}
 .editor{width:100%;max-width:25rem;display:flex;flex-direction:column;gap:.45rem;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:.8rem}
 .editor label{font-size:.8rem;color:var(--muted)}
 .editor input,.editor textarea{width:100%;font-family:var(--f-body);font-size:1.02rem;line-height:1.8;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:.45rem .65rem;direction:rtl}
@@ -439,7 +455,7 @@ const label=m=>m.ord?'المسألة '+m.ord:'';
 const numOf=m=>NUM.indexOf(m)+1;
 
 function buildToc(){
-  let h='';
+  let h=`<div class="bt">${I.star.replace('width="22" height="22"','width="15" height="15"')}خريطة الخلاف</div><ol><li><a href="#khilaf" data-id="khilaf"><span class="dot">◆</span><span>المتَّفقُ عليه، والجمهورُ، وتفرُّداتُ المذاهبِ، والأقوالُ الشَّاذَّة</span></a></li></ol>`;
   D.babs.forEach((b,bi)=>{
     h+=`<div class="bt">${I.star.replace('width="22" height="22"','width="15" height="15"')}${esc(b.title)}</div><ol>`;
     if(!b.masail.length) h+=`<li><a href="#b${bi}" data-id="b${bi}"><span class="dot">◆</span><span>${esc(b.title)}</span></a></li>`;
@@ -457,6 +473,7 @@ function render(){
   if(/^m\d+$/.test(h)){const m=FLAT.find(x=>x.id===h);if(m){showMas(m);return}}
   if(/^b\d+$/.test(h)){showBab(+h.slice(1));return}
   if(h==='summaries'){showSummaries();return}
+  if(h==='khilaf'){showKhilaf();return}
   showHome();
 }
 
@@ -515,6 +532,7 @@ function showHome(){
     <div class="cta">
       <button class="btn pri" data-go="${first.id}">ابدأ القراءة من المسألة الأولى</button>
       <button class="btn gh" data-go="summaries">${I.star} الخلاصات وحدها</button>
+      <button class="btn gh" data-go="khilaf">${I.star} خريطة الخلاف</button>
       <button class="btn gh" data-pdf="1">${I.dl} تحميل الكتاب PDF</button>
     </div>
     <div class="stats"><span><b>${ar(NUM.length)}</b>مسألة</span><span><b>${ar(nb)}</b>أبواب وتمهيد</span><span><b>${ar(ns)}</b>خلاصة</span><span><b>٦</b>طبقات لكلِّ مسألة</span></div>
@@ -541,6 +559,7 @@ function showHome(){
       <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="1.5" fill="currentColor"/><circle cx="14" cy="12" r="1.5" fill="currentColor"/><circle cx="10" cy="17" r="1.5" fill="currentColor"/></svg></span><b>تنقَّلْ بين الطَّبقات</b><p>كلُّ مسألةٍ مرتَّبةٌ: الآياتُ، فالأحاديثُ، فالآثارُ، فالمذاهبُ الأربعةُ، فالمحقِّقون، فالمعاصرون، ثمَّ الخلاصة؛ والأزرارُ في أعلاها تنقلُك إلى أيِّ طبقة. واضغطْ رقمَ الحاشيةِ ليظهرَ المصدر.</p></div>
       <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><b>ابحثْ بلا تشكيل</b><p>اكتبْ كلمةً مثل «الطَّائرة» أو «المبتعث» أو «عرفة» لتظهرَ كلُّ مسألةٍ وردت فيها، بلا حاجةٍ إلى ضبطِ الحركاتِ والهمزات.</p></div>
       <div class="step"><span class="ic">${I.star}</span><b>اقرأ الخلاصاتِ أوَّلًا</b><p>لكلِّ مسألةٍ خلاصةٌ تحكي أقوالَ المذاهبِ والعلماءِ فيها، ولها صفحةٌ مستقلَّةٌ تعرضُ الخلاصاتِ كلَّها متتابعة.</p></div>
+      <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></span><b>خريطةُ الخلاف</b><p>صفحةٌ تصنِّفُ أحكامَ الكتابِ: المتَّفقُ عليه، وما عليه الجمهور، وتفرُّداتُ كلِّ مذهب، والأقوالُ الشَّاذَّة، ولكلِّ حكمٍ مصدرُه ورابطُ مسألتِه.</p></div>
       <div class="step"><span class="ic">${I.share}</span><b>شاركِ النَّصَّ بنسبتِه</b><p>بجوارِ كلِّ نصٍّ وكلِّ فقرةٍ من الخلاصةِ زرُّ مشاركةٍ إلى واتساب أو تيليجرام أو نسخٍ، ومعه اسمُ الكتابِ والمسألةِ والمصدرُ ورابطٌ يفتحُ المسألةَ نفسَها.</p></div>
       <div class="step"><span class="ic">${I.card}</span><b>بطاقةٌ مزخرفةٌ تُشارَكُ صورةً</b><p>حوِّلْ أيَّ نصٍّ أو خلاصةٍ إلى بطاقةٍ بأربعةِ ألوان، ثمَّ اضغطْ «مشاركة البطاقة» لترسلَها صورةً إلى واتساب أو حالتِه أو تيليجرام، أو احفظْها أو انسخْها.</p></div>
       <div class="step"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg></span><b>حرِّرْ نصَّ البطاقة</b><p>قبل التَّصديرِ اضغطْ «تحرير نصِّ البطاقة» لتختصرَ النَّصَّ أو تعدِّلَ العنوانَ أو المصدر، ثمَّ «تحديث البطاقة»؛ مع الأمانةِ في النَّقل.</p></div>
@@ -597,6 +616,32 @@ function plainPage(title,inner){
 function showBab(bi){const b=D.babs[bi];if(!b){showHome();return}document.title=b.title;
   const a=toc.querySelector(`a[data-id="b${bi}"]`);if(a)a.classList.add('cur');
   plainPage(b.title,b.intro?blocksHtml(b.intro,null):'')}
+const KCLS={ijma:'k-ijma',jumhur:'k-jumhur',hanafi:'k-hanafi',maliki:'k-maliki',shafii:'k-shafii',hanbali:'k-hanbali',shadh:'k-shadh'};
+function showKhilaf(){
+  document.title='خريطة الخلاف';
+  const a=toc.querySelector('a[data-id="khilaf"]');if(a)a.classList.add('cur');
+  const K=D.khilaf;
+  let h=`<p class="lead" style="font-family:var(--f-body);font-size:1.12rem;line-height:2">${esc(K.intro)}</p>
+  <div class="kmap-tabs">${K.cats.map(c=>`<button class="kchip ${KCLS[c.key]}" data-jump="K-${c.key}">${esc(c.title)} <b>${ar(c.items.length)}</b></button>`).join('')}</div>`;
+  K.cats.forEach((c,ci)=>{
+    h+=`<section class="ksec ${KCLS[c.key]}" id="K-${c.key}"><h2>${esc(c.title)} <span>${c.items.length===2?'حكمان':ar(c.items.length)+' '+(c.items.length>2&&c.items.length<11?'أحكام':'حكمًا')}</span></h2><p class="knote">${esc(c.note)}</p>`;
+    c.items.forEach((it,ii)=>{
+      h+=`<div class="kitem"><div class="kt"><i>(${ar(ii+1)})</i><span>${esc(it.t)}</span></div>
+        <div class="kw"><b style="color:var(--kc)">القائلون: </b>${esc(it.w)}</div>
+        <div class="kr">المصدر: ${esc(it.r)}</div>
+        <div class="acts1"><button class="chip" data-go="${it.id}">انظر: المسألة ${esc(it.ord)}</button><button class="chip" data-kshare="${ci}:${ii}">${I.share} مشاركة</button><button class="chip gold" data-kcard="${ci}:${ii}">${I.card} بطاقة</button></div></div>`;
+    });
+    h+='</section>';
+  });
+  plainPage('خريطةُ الخلافِ في مسائلِ الكتاب',h);
+}
+function kPayload(ci,ii){
+  const c=D.khilaf.cats[ci],it=c.items[ii];LASTM=FLAT.find(m=>m.id===it.id)||null;
+  const kind=c.key==='ijma'?'من المسائل المتَّفق عليها':c.key==='jumhur'?'ممَّا عليه الجمهور':c.key==='shadh'?'من الأقوال الشَّاذَّة':'من '+c.title;
+  const head='المسألة '+it.ord+': '+it.mt;
+  return {kind,title:it.t,who:'',body:['القائلون: '+it.w,'انظر: '+head],ref:it.r,
+    text:`${BOOK}\n${kind}:\n\n${it.t}\n\nالقائلون: ${it.w}\n[المصدر: ${it.r}]\n\nانظر: ${head}\n\n${SIGN}`};
+}
 function showSummaries(){
   document.title='خلاصات المسائل';
   let h='',last='';
@@ -645,6 +690,8 @@ $('view').addEventListener('click',e=>{
   if(el=e.target.closest('[data-sumcard]')){openShare(sumPayload(ctx()),true);return}
   if(el=e.target.closest('[data-masshare]')){openShare(masPayload(CUR));return}
   if(el=e.target.closest('[data-appcard]')){openShare(appPayload(),true);return}
+  if(el=e.target.closest('[data-kshare]')){const[a,b]=el.dataset.kshare.split(':').map(Number);openShare(kPayload(a,b));return}
+  if(el=e.target.closest('[data-kcard]')){const[a,b]=el.dataset.kcard.split(':').map(Number);openShare(kPayload(a,b),true);return}
   if(el=e.target.closest('[data-appshare]')){openShare(appPayload());return}
   if(el=e.target.closest('[data-go]')){location.hash=el.dataset.go;return}
 });
